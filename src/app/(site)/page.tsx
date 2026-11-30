@@ -427,9 +427,13 @@ export default async function HomePage() {
                 Sabse Zyada Pasand
               </p>
               <h2 className="mt-3 font-display text-4xl leading-[1.05] sm:text-6xl">
-                Sabki Pasand,{" "}
-                <em className="font-normal text-honey-400">Ghar Ka Swaad.</em>
+                Bilona Ghee, Cold-Pressed Oils & Pantry Favourites in Jaipur
               </h2>
+              <nav aria-label="Jaipur product guides" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-honey-400">
+                <Link href="/bilona-ghee-jaipur" className="underline">Bilona ghee</Link>
+                <Link href="/cold-pressed-oil-jaipur" className="underline">Cold-pressed oils</Link>
+                <Link href="/raw-honey-jaipur" className="underline">Raw honey</Link>
+              </nav>
               <p className="mt-4 max-w-lg leading-7 text-white/75">
                 Roz ke tadke, garam parathe, subah ki mithaas aur ghar ke khaane
                 ke liye customers ke sabse zyada chune gaye products.

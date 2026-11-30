@@ -17,6 +17,9 @@ const STATIC_ROUTES: Array<{
 }> = [
   { path: "", priority: 1, changeFrequency: "weekly" },
   { path: "/products", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/bilona-ghee-jaipur", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/cold-pressed-oil-jaipur", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/raw-honey-jaipur", priority: 0.8, changeFrequency: "weekly" },
   { path: "/organic-products-jaipur", priority: 0.85, changeFrequency: "weekly" },
   { path: "/organic-products-rajasthan", priority: 0.85, changeFrequency: "weekly" },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" },
@@ -47,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${SITE_URL}${route.path}`,
-    lastModified: route.path === "" ? undefined : CONTENT_LAST_MODIFIED,
+    lastModified: route.path.endsWith("-jaipur") || route.path === "" ? undefined : CONTENT_LAST_MODIFIED,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
