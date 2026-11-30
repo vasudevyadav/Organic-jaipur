@@ -78,10 +78,18 @@ export default async function ProductDetailPage({ params }: Props) {
     notFound();
   }
 
-  const [relatedProducts, reviewStats] = await Promise.all([
+  const productFamily = product.name.split(",")[0].trim();
+  const [relatedProducts, familyProducts, reviewStats] = await Promise.all([
     prisma.product.findMany({
       where: { category: product.category, NOT: { id: product.id } },
       take: 3,
+    }),
+    prisma.product.findMany({
+      where: {
+        category: product.category,
+        OR: [{ name: productFamily }, { name: { startsWith: `${productFamily},` } }],
+      },
+      orderBy: [{ price: "asc" }, { slug: "asc" }],
     }),
     prisma.review.aggregate({
       where: { productId: product.id, verifiedPurchase: true },
@@ -94,10 +102,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const reviewCount = reviewStats._count;
   const seo = productSeo(product.name, product.unit);
   const productFaqs = [...seo.faqs, ...(FAQS_BY_CATEGORY[product.category] ?? []).slice(0, 2)];
-  const productFamily = product.name.split(",")[0].trim();
-  const availableSizes = [product, ...relatedProducts].filter(
-    (item) => item.name.split(",")[0].trim() === productFamily,
-  );
+  const availableSizes = familyProducts;
   const hasDiscount = Boolean(
     product.originalPrice && product.originalPrice > product.price,
   );
@@ -147,7 +152,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 fill
                 sizes="(max-width: 1023px) 92vw, 44vw"
                 className="object-cover transition-transform duration-700 hover:scale-[1.02]"
-                priority
+                preload
               />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-forest-900/45 to-transparent" />
               <div className="absolute left-4 top-4 flex flex-col gap-1.5">
