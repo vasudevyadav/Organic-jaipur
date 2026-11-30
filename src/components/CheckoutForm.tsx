@@ -8,7 +8,7 @@ import type { Address } from "@prisma/client";
 import { useCart } from "@/lib/cart";
 import { useHydrated } from "@/lib/useHydrated";
 import { formatPrice, safeImageUrl } from "@/lib/utils";
-import { ONLINE_PAYMENT_DISCOUNT_PERCENT } from "@/lib/constants";
+import { seasonalOnlineDiscountPercent } from "@/lib/seasonal-offer";
 import { calculateShipping } from "@/lib/shipping";
 
 type RazorpayResponse = {
@@ -138,9 +138,10 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
   const shipping = calculateShipping({ city: form.city, state: form.state, orderValue: subtotal, totalWeight });
   const shippingFee = shipping.shippingCharge;
   const effectivePaymentMethod = paymentMethod;
+  const onlineDiscountPercent = seasonalOnlineDiscountPercent();
   const onlinePaymentDiscount =
     effectivePaymentMethod === "RAZORPAY" && (!couponCode || couponOffer?.canStack)
-      ? ((subtotal - discount) * ONLINE_PAYMENT_DISCOUNT_PERCENT) / 100
+      ? ((subtotal - discount) * onlineDiscountPercent) / 100
       : 0;
   const total = Math.max(subtotal - discount - onlinePaymentDiscount + shippingFee, 0);
 
@@ -420,7 +421,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
                 title="Pay Online"
                 description="UPI, cards, netbanking & wallets"
                 icon="₹"
-                badge={`SAVE ${ONLINE_PAYMENT_DISCOUNT_PERCENT}%`}
+                badge={onlineDiscountPercent > 0 && (!couponCode || couponOffer?.canStack) ? `SAVE ${onlineDiscountPercent}%` : undefined}
                 onClick={() => setPaymentMethod("RAZORPAY")}
               />
               <PaymentOption
@@ -502,7 +503,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
             )}
             {onlinePaymentDiscount > 0 && (
               <div className="flex justify-between rounded-xl border border-brand-300 bg-brand-50 px-3 py-2.5 font-bold text-brand-800">
-                <span>Online payment discount ({ONLINE_PAYMENT_DISCOUNT_PERCENT}%)</span>
+                <span>Online payment discount ({onlineDiscountPercent}%)</span>
                 <span>−{formatPrice(onlinePaymentDiscount)}</span>
               </div>
             )}

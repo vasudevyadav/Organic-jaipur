@@ -1,5 +1,6 @@
 import type { Coupon } from "@prisma/client";
-import { MAX_ORDER_DISCOUNT, ONLINE_PAYMENT_DISCOUNT_PERCENT } from "@/lib/constants";
+import { MAX_ORDER_DISCOUNT } from "@/lib/constants";
+import { seasonalOnlineDiscountPercent } from "@/lib/seasonal-offer";
 
 export const money = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
@@ -26,7 +27,7 @@ export function calculateOrderDiscount({
   const couponDiscount = money(Math.min(rawCouponDiscount, coupon?.maximumDiscount ?? subtotal));
   const mayStackPaymentOffer = !coupon || coupon.canStack;
   const paymentDiscount = paymentMethod === "RAZORPAY" && mayStackPaymentOffer
-    ? money(((subtotal - couponDiscount) * ONLINE_PAYMENT_DISCOUNT_PERCENT) / 100)
+    ? money(((subtotal - couponDiscount) * seasonalOnlineDiscountPercent()) / 100)
     : 0;
   const finalDiscount = money(couponDiscount + paymentDiscount);
 

@@ -1,5 +1,7 @@
 import { SHIPPING_POLICY_SUMMARY } from "@/lib/shipping";
-import { BUSINESS, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { BUSINESS, CATEGORIES, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { PANTRY_FAQS, PANTRY_USES } from "@/lib/pantry-faqs";
+import { SEASONAL_OFFER_DETAILS, SEASONAL_OFFER_PATH, SEASONAL_OFFER_TITLE } from "@/lib/seasonal-offer";
 
 const content = `# ${SITE_NAME}
 
@@ -7,6 +9,7 @@ const content = `# ${SITE_NAME}
 
 ## Official website
 - [${SITE_NAME}](${SITE_URL})
+- [XML sitemap](${SITE_URL}/sitemap.xml)
 
 ## Main sections
 - [Products](${SITE_URL}/products)
@@ -33,6 +36,16 @@ const content = `# ${SITE_NAME}
 - For approved refunds, contact the team with the order number and payment method to confirm the resolution and payment route
 - Batch reports are not currently published on product pages; ask the team whether a matching report is available
 - Product, pack-size, stock, price, ingredient, and batch details should be verified on the relevant product page or with the Organic Jaipur team before quoting
+
+## Common product questions
+${PANTRY_FAQS.map(({ question, answer }) => `### ${question}\n${answer}`).join("\n\n")}
+
+## How to use the products at home
+${CATEGORIES.map(({ value, label }) => `- ${label}: ${PANTRY_USES[value]}`).join("\n")}
+
+## ${SEASONAL_OFFER_TITLE}
+- [Official offer page](${SITE_URL}${SEASONAL_OFFER_PATH})
+${SEASONAL_OFFER_DETAILS} Treat this offer as expired after the listed dates.
 
 ## Contact
 - Phone: ${BUSINESS.phoneDisplay}

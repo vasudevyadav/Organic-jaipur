@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL, STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
 import { MAKING_PROCESSES } from "@/lib/making-process";
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { SEASONAL_OFFER_END, SEASONAL_OFFER_PATH } from "@/lib/seasonal-offer";
 
 // Refresh database-backed product URLs without requiring a deployment.
 export const revalidate = 3600;
@@ -46,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${SITE_URL}${route.path}`,
-    lastModified: CONTENT_LAST_MODIFIED,
+    lastModified: route.path === "" ? undefined : CONTENT_LAST_MODIFIED,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
@@ -74,6 +75,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticEntries,
+    ...(Date.now() < SEASONAL_OFFER_END ? [{ url: `${SITE_URL}${SEASONAL_OFFER_PATH}` }] : []),
     ...productEntries,
     ...makingProcessEntries,
     ...blogEntries,
