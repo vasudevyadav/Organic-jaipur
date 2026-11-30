@@ -24,6 +24,8 @@ import {
 } from "@/components/icons";
 import { BUSINESS, STATS, FAQS_HOME, SOCIAL_LINKS, categoryLabel } from "@/lib/constants";
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { PANTRY_FAQS } from "@/lib/pantry-faqs";
+import { SEASONAL_OFFER_DETAILS, SEASONAL_OFFER_END, SEASONAL_OFFER_PATH, SEASONAL_OFFER_TITLE } from "@/lib/seasonal-offer";
 import { formatPrice, safeImageUrl, productDisplayName } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
@@ -48,6 +50,8 @@ export const metadata: Metadata = pageMetadata({
     "Rajasthani pickles online",
     "organic farm Jaipur Rajasthan",
     "buy A2 ghee online Jaipur",
+    "Organic Jaipur December 2026 offer",
+    "Organic Jaipur New Year 2027 offer",
   ],
 });
 
@@ -223,7 +227,7 @@ const blogs = BLOG_POSTS.slice(0, 3).map((post) => ({
   href: `/blog/${post.slug}`,
 }));
 
-const homeFaqs = FAQS_HOME.slice(0, 10);
+const homeFaqs = [...PANTRY_FAQS, ...FAQS_HOME.slice(0, 10)];
 
 function pickByVariety<T extends { name: string }>(
   items: T[],
@@ -315,6 +319,16 @@ export default async function HomePage() {
       />
 
       <TrustTicker />
+
+      {Date.now() < SEASONAL_OFFER_END && (
+        <section className="bg-forest-900 px-5 py-7 text-center text-white">
+          <h2 className="font-display text-2xl">{SEASONAL_OFFER_TITLE}</h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm">{SEASONAL_OFFER_DETAILS}</p>
+          <Link href={SEASONAL_OFFER_PATH} className="mt-3 inline-block font-semibold underline">
+            View offer details and shop
+          </Link>
+        </section>
+      )}
 
       {/* Research-led comparison hook */}
       <section className="border-b border-forest-900/10 bg-[#fffdf7] px-5 py-10 sm:px-8 sm:py-14">

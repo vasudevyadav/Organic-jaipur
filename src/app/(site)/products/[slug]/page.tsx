@@ -21,6 +21,7 @@ import WishlistButton from "@/components/WishlistButton";
 import ProductQualityTabs from "@/components/ProductQualityTabs";
 import ProductJsonLd from "@/components/ProductJsonLd";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import { PANTRY_USES } from "@/lib/pantry-faqs";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { productSeo } from "@/lib/product-seo";
 
@@ -238,6 +239,15 @@ export default async function ProductDetailPage({ params }: Props) {
             <p className="mt-5 text-[15px] leading-7 text-forest-900/65">
               {product.description}
             </p>
+
+            {PANTRY_USES[product.category] && (
+              <section className="mt-5 rounded-xl bg-forest-900/5 p-4">
+                <h2 className="font-semibold text-forest-900">How to use it at home</h2>
+                <p className="mt-1 text-sm leading-6 text-forest-900/75">
+                  {PANTRY_USES[product.category]}
+                </p>
+              </section>
+            )}
 
             <ProductPurchasePanel
               product={{

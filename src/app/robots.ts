@@ -3,20 +3,18 @@ import { SITE_URL } from "@/lib/constants";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: [
-        "/account/",
-        "/admin/",
-        "/api/",
-        "/cart",
-        "/checkout",
-        "/order-confirmation/",
-        "/search",
-        "/wishlist",
-      ],
-    },
+    rules: [
+      { userAgent: "*", allow: "/" },
+      {
+        userAgent: [
+          "OAI-SearchBot", "ChatGPT-User", "GPTBot",
+          "Claude-SearchBot", "Claude-User", "ClaudeBot",
+          "PerplexityBot", "Perplexity-User",
+          "Googlebot", "Google-Extended", "Bingbot",
+        ],
+        allow: "/",
+      },
+    ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
   };
