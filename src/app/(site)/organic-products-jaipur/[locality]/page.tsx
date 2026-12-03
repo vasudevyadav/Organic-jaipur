@@ -28,11 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/organic-products-jaipur/${locality.slug}` },
-    robots: {
-      index: false,
-      follow: true,
-      googleBot: { index: false, follow: true },
-    },
     keywords: [
       `A2 ghee near ${locality.name}`,
       `A2 ghee ${locality.name} Jaipur`,
