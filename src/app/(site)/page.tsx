@@ -320,6 +320,8 @@ export default async function HomePage() {
 
       <TrustTicker />
 
+      {/* Server-rendered campaign visibility must be evaluated against request/build time. */}
+      {/* eslint-disable-next-line react-hooks/purity */}
       {Date.now() < SEASONAL_OFFER_END && (
         <section className="bg-forest-900 px-5 py-7 text-center text-white">
           <h2 className="font-display text-2xl">{SEASONAL_OFFER_TITLE}</h2>
