@@ -114,6 +114,7 @@ export default async function ProductDetailPage({ params }: Props) {
     <main className="overflow-x-clip bg-[#fbf8ef] pb-28 sm:pb-0">
       <ProductJsonLd
         product={product}
+        variants={availableSizes}
         averageRating={averageRating}
         reviewCount={reviewCount}
       />

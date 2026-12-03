@@ -15,14 +15,17 @@ type Product = {
 
 type Props = {
   product: Product;
+  variants: Product[];
   averageRating: number;
   reviewCount: number;
 };
 
-export default function ProductJsonLd({ product, averageRating, reviewCount }: Props) {
+export default function ProductJsonLd({ product, variants, averageRating, reviewCount }: Props) {
   const absoluteImage = encodeURI(
     product.imageUrl.startsWith("http") ? product.imageUrl : `${SITE_URL}${product.imageUrl}`,
   );
+  const productFamily = product.name.split(",")[0].trim();
+  const productGroupId = `${SITE_URL}/products#product-group-${encodeURIComponent(productFamily)}`;
 
   const json = {
     "@context": "https://schema.org",
@@ -42,6 +45,34 @@ export default function ProductJsonLd({ product, averageRating, reviewCount }: P
     brand: { "@type": "Brand", name: "Organic Jaipur" },
     category: "Organic food",
     size: product.unit,
+    isVariantOf: {
+      "@type": "ProductGroup",
+      "@id": productGroupId,
+      name: productFamily,
+      variesBy: "https://schema.org/size",
+      hasVariant: variants.map((variant) => ({
+        "@type": "Product",
+        "@id": `${SITE_URL}/products/${variant.slug}#product`,
+        sku: variant.id,
+        name: `${productDisplayName(variant.name, variant.unit)} - ${variant.unit}`,
+        size: variant.unit,
+        url: `${SITE_URL}/products/${variant.slug}`,
+        image: encodeURI(
+          variant.imageUrl.startsWith("http")
+            ? variant.imageUrl
+            : `${SITE_URL}${variant.imageUrl}`,
+        ),
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "INR",
+          price: variant.price,
+          availability: variant.inStock
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+          url: `${SITE_URL}/products/${variant.slug}`,
+        },
+      })),
+    },
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
@@ -52,6 +83,12 @@ export default function ProductJsonLd({ product, averageRating, reviewCount }: P
       url: `${SITE_URL}/products/${product.slug}`,
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": `${SITE_URL}/#organization` },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+        shippingLabel: "Free in Jaipur; ₹100 elsewhere in Rajasthan; ₹150 elsewhere in India",
+        shippingSettingsLink: `${SITE_URL}/shipping-policy`,
+      },
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         applicableCountry: "IN",

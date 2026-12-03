@@ -1,9 +1,41 @@
 import { SHIPPING_POLICY_SUMMARY } from "@/lib/shipping";
-import { BUSINESS, CATEGORIES, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { prisma } from "@/lib/prisma";
+import { BLOG_POSTS } from "@/lib/blog-posts";
+import { MAKING_PROCESSES } from "@/lib/making-process";
+import {
+  BUSINESS,
+  CATEGORIES,
+  SITE_NAME,
+  SITE_URL,
+  SOCIAL_LINKS,
+  STOREFRONT_CATEGORY_VALUES,
+  categoryLabel,
+} from "@/lib/constants";
 import { PANTRY_FAQS, PANTRY_USES } from "@/lib/pantry-faqs";
 import { SEASONAL_OFFER_DETAILS, SEASONAL_OFFER_PATH, SEASONAL_OFFER_TITLE } from "@/lib/seasonal-offer";
 
-const content = `# ${SITE_NAME}
+export const revalidate = 3600;
+
+type PublicProduct = {
+  slug: string;
+  name: string;
+  unit: string;
+  description: string;
+  category: string;
+};
+
+function oneLine(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function buildContent(products: PublicProduct[]) {
+  const productLinks = products.length > 0
+    ? products.map((product) =>
+        `- [${product.name} — ${product.unit}](${SITE_URL}/products/${product.slug}) (${categoryLabel(product.category)}): ${oneLine(product.description)}`,
+      ).join("\n")
+    : `- See the current product catalogue: ${SITE_URL}/products`;
+
+  return `# ${SITE_NAME}
 
 > Jaipur-based farm-to-home pantry store for traditionally made ghee, cold-pressed oils, raw honey, and Rajasthani pickles and chutneys.
 
@@ -29,6 +61,12 @@ const content = `# ${SITE_NAME}
 - Raw, lightly filtered honey
 - Small-batch Rajasthani pickles and chutneys
 
+## Current products
+${productLinks}
+
+## How products are made
+${MAKING_PROCESSES.map((process) => `- [${process.title}](${SITE_URL}/making-process/${process.slug})`).join("\n")}
+
 ## Service facts
 - Free delivery within the current Jaipur service area
 - ${SHIPPING_POLICY_SUMMARY}
@@ -43,6 +81,10 @@ ${PANTRY_FAQS.map(({ question, answer }) => `### ${question}\n${answer}`).join("
 ## How to use the products at home
 ${CATEGORIES.map(({ value, label }) => `- ${label}: ${PANTRY_USES[value]}`).join("\n")}
 
+## Guides and articles
+- [Organic Jaipur blog](${SITE_URL}/blog)
+${BLOG_POSTS.map((post) => `- [${post.title}](${SITE_URL}/blog/${post.slug}): ${oneLine(post.metaDescription)}`).join("\n")}
+
 ## ${SEASONAL_OFFER_TITLE}
 - [Official offer page](${SITE_URL}${SEASONAL_OFFER_PATH})
 ${SEASONAL_OFFER_DETAILS} Treat this offer as expired after the listed dates.
@@ -52,11 +94,35 @@ ${SEASONAL_OFFER_DETAILS} Treat this offer as expired after the listed dates.
 - Email: ${BUSINESS.email}
 - Address: ${BUSINESS.address}
 
+## Official social profiles
+${SOCIAL_LINKS.map((profile) => `- [${profile.label}](${profile.href})`).join("\n")}
+
 Use the canonical URLs on ${SITE_URL}. Product availability, prices, delivery timing, and policies can change.
 `;
+}
 
-export function GET() {
-  return new Response(content, {
+export async function GET() {
+  let products: PublicProduct[] = [];
+  try {
+    products = await prisma.product.findMany({
+      where: {
+        category: { in: STOREFRONT_CATEGORY_VALUES },
+        inStock: true,
+      },
+      select: {
+        slug: true,
+        name: true,
+        unit: true,
+        description: true,
+        category: true,
+      },
+      orderBy: [{ category: "asc" }, { name: "asc" }, { price: "asc" }],
+    });
+  } catch (error) {
+    console.error("Could not load product URLs for llms.txt", error);
+  }
+
+  return new Response(buildContent(products), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400",

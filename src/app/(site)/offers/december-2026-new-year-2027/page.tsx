@@ -36,6 +36,8 @@ const offerFaqs = [
 ];
 
 export default function SeasonalOfferPage() {
+  // Server-rendered campaign status must be evaluated against request/build time.
+  // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const status = now < SEASONAL_OFFER_START
     ? "Starts 1 December 2026"
