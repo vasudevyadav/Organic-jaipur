@@ -27,11 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/organic-products-rajasthan/${city.slug}` },
-    robots: {
-      index: false,
-      follow: true,
-      googleBot: { index: false, follow: true },
-    },
     keywords: [
       `organic products ${city.name}`,
       `A2 ghee ${city.name}`,

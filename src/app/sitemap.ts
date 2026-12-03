@@ -3,9 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL, STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
 import { MAKING_PROCESSES } from "@/lib/making-process";
 import { BLOG_POSTS } from "@/lib/blog-posts";
-import { SEASONAL_OFFER_END, SEASONAL_OFFER_PATH } from "@/lib/seasonal-offer";
 import { JAIPUR_LOCALITIES } from "@/lib/jaipur-localities";
 import { RAJASTHAN_CITIES } from "@/lib/rajasthan-cities";
+import { SEASONAL_OFFER_END, SEASONAL_OFFER_PATH } from "@/lib/seasonal-offer";
 
 // Refresh database-backed product URLs without requiring a deployment.
 export const revalidate = 3600;
@@ -79,20 +79,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const locationEntries: MetadataRoute.Sitemap = [
-    ...JAIPUR_LOCALITIES.map((locality) => ({
-      url: `${SITE_URL}/organic-products-jaipur/${locality.slug}`,
-      lastModified: CONTENT_LAST_MODIFIED,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
+    ...JAIPUR_LOCALITIES.map(({ slug }) => ({
+      url: `${SITE_URL}/organic-products-jaipur/${slug}`,
     })),
-    ...RAJASTHAN_CITIES.map((city) => ({
-      url: `${SITE_URL}/organic-products-rajasthan/${city.slug}`,
-      lastModified: CONTENT_LAST_MODIFIED,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
+    ...RAJASTHAN_CITIES.map(({ slug }) => ({
+      url: `${SITE_URL}/organic-products-rajasthan/${slug}`,
     })),
   ];
-
   return [
     ...staticEntries,
     ...(Date.now() < SEASONAL_OFFER_END ? [{ url: `${SITE_URL}${SEASONAL_OFFER_PATH}` }] : []),
