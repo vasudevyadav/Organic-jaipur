@@ -1,5 +1,6 @@
 import { BUSINESS, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/constants";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { merchantReturnPolicy } from "@/lib/merchant-schema";
 
 export default function OrganizationJsonLd() {
   const sameAs = [BUSINESS.mapLink, ...SOCIAL_LINKS.map((link) => link.href)];
@@ -59,10 +60,7 @@ export default function OrganizationJsonLd() {
       "Traditional Rajasthani pickles",
       "Farm-to-home food production",
     ],
-    hasMerchantReturnPolicy: {
-      "@type": "MerchantReturnPolicy",
-      merchantReturnLink: `${SITE_URL}/return-refund-policy`,
-    },
+    hasMerchantReturnPolicy: merchantReturnPolicy,
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 

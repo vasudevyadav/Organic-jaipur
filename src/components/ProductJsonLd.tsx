@@ -1,6 +1,7 @@
 import { SITE_URL } from "@/lib/constants";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { productDisplayName } from "@/lib/utils";
+import { merchantReturnPolicy, merchantShippingDetails } from "@/lib/merchant-schema";
 
 type Product = {
   id: string;
@@ -26,6 +27,11 @@ export default function ProductJsonLd({ product, variants, averageRating, review
   );
   const productFamily = product.name.split(",")[0].trim();
   const productGroupId = `${SITE_URL}/products#product-group-${encodeURIComponent(productFamily)}`;
+  const productGroupIdentifier = `OJ-${productFamily
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toUpperCase()}`;
 
   const json = {
     "@context": "https://schema.org",
@@ -49,28 +55,13 @@ export default function ProductJsonLd({ product, variants, averageRating, review
       "@type": "ProductGroup",
       "@id": productGroupId,
       name: productFamily,
+      description: `Organic Jaipur ${productFamily}, available in multiple pack sizes.`,
+      brand: { "@type": "Brand", name: "Organic Jaipur" },
+      productGroupID: productGroupIdentifier,
       variesBy: "https://schema.org/size",
       hasVariant: variants.map((variant) => ({
-        "@type": "Product",
         "@id": `${SITE_URL}/products/${variant.slug}#product`,
-        sku: variant.id,
-        name: `${productDisplayName(variant.name, variant.unit)} - ${variant.unit}`,
-        size: variant.unit,
         url: `${SITE_URL}/products/${variant.slug}`,
-        image: encodeURI(
-          variant.imageUrl.startsWith("http")
-            ? variant.imageUrl
-            : `${SITE_URL}${variant.imageUrl}`,
-        ),
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "INR",
-          price: variant.price,
-          availability: variant.inStock
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-          url: `${SITE_URL}/products/${variant.slug}`,
-        },
       })),
     },
     offers: {
@@ -83,19 +74,8 @@ export default function ProductJsonLd({ product, variants, averageRating, review
       url: `${SITE_URL}/products/${product.slug}`,
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": `${SITE_URL}/#organization` },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
-        shippingLabel: "Free in Jaipur; ₹100 elsewhere in Rajasthan; ₹150 elsewhere in India",
-        shippingSettingsLink: `${SITE_URL}/shipping-policy`,
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "IN",
-        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 1,
-        merchantReturnLink: `${SITE_URL}/return-refund-policy`,
-      },
+      shippingDetails: merchantShippingDetails,
+      hasMerchantReturnPolicy: merchantReturnPolicy,
     },
     ...(reviewCount > 0
       ? {
