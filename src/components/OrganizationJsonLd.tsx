@@ -39,6 +39,11 @@ export default function OrganizationJsonLd() {
       ...(postalCodeMatch ? { postalCode: postalCodeMatch[1] } : {}),
       addressCountry: "IN",
     },
+    location: {
+      "@type": "Place",
+      name: "Organic Jaipur Farm",
+      address: { "@type": "PostalAddress", ...BUSINESS.farmAddress },
+    },
     areaServed: [
       { "@type": "City", name: "Jaipur" },
       { "@type": "City", name: "Jodhpur" },

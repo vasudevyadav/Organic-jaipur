@@ -7,6 +7,13 @@ export const SITE_URL = "https://organicjaipur.store";
 export const BUSINESS = {
   name: "Organic Jaipur",
   address: "GOVINDM RESIDENCY, P.NO 109, Mahapura Rd, Jaipur, Rajasthan 302026",
+  farmAddress: {
+    streetAddress: "Yadavo ki dhani",
+    addressLocality: "Pachewar",
+    addressRegion: "Rajasthan",
+    postalCode: "304502",
+    addressCountry: "IN",
+  },
   phone: "8955286866",
   phoneDisplay: "+91 89552 86866",
   whatsappNumber: "918955286866",
@@ -20,6 +27,8 @@ export const BUSINESS = {
   latitude: 26.8553519,
   longitude: 75.6613163,
 } as const;
+
+export const FARM_ADDRESS = `${BUSINESS.farmAddress.streetAddress}, ${BUSINESS.farmAddress.addressLocality}, ${BUSINESS.farmAddress.addressRegion} ${BUSINESS.farmAddress.postalCode}`;
 
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://www.instagram.com/organic_jaipur/", icon: "instagram" },
