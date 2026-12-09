@@ -308,7 +308,7 @@ export function faqsForJaipurLocality(localityName: string) {
 export const FAQS_ABOUT = [
   {
     question: "Where is the Organic Jaipur farm?",
-    answer: "Our farm and team are based in Jaipur, Rajasthan. You can find our address, map and direct phone and WhatsApp details on the Contact page.",
+    answer: `Our office is at ${BUSINESS.address}. Our farm is at ${FARM_ADDRESS}. See the Contact page for office directions, phone and WhatsApp details.`,
   },
   {
     question: "Do you make the products yourselves?",

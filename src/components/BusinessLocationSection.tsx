@@ -1,6 +1,6 @@
 import AnimatedSection from "@/components/AnimatedSection";
 import BusinessMap from "@/components/BusinessMap";
-import { BUSINESS } from "@/lib/constants";
+import { BUSINESS, FARM_ADDRESS } from "@/lib/constants";
 
 export default function BusinessLocationSection() {
   return (
@@ -14,7 +14,8 @@ export default function BusinessLocationSection() {
             <h2 id="business-location-heading" className="mt-3 font-display text-4xl leading-tight text-forest-900">
               Visit Organic Jaipur
             </h2>
-            <p className="mt-4 text-sm leading-7 text-forest-900/60">{BUSINESS.address}</p>
+            <p className="mt-4 text-sm leading-7 text-forest-900/60"><strong>Office Address:</strong> {BUSINESS.address}</p>
+            <p className="mt-2 text-sm leading-7 text-forest-900/60"><strong>Farm Address:</strong> {FARM_ADDRESS}</p>
             <p className="mt-3 text-sm leading-6 text-forest-900/50">
               Open the approved Google Business listing for directions and location details.
             </p>
@@ -24,7 +25,7 @@ export default function BusinessLocationSection() {
               rel="noopener noreferrer"
               className="mt-7 inline-flex w-fit rounded-full bg-forest-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-terracotta-500"
             >
-              Get directions →
+              Office directions →
             </a>
           </div>
           <BusinessMap height={420} className="block min-h-[320px] h-full" />

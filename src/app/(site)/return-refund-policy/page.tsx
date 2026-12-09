@@ -4,7 +4,7 @@ import AnimatedSection from "@/components/AnimatedSection";
 import FaqAccordion from "@/components/FaqAccordion";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import { BUSINESS, FAQS_RETURNS } from "@/lib/constants";
+import { BUSINESS, FAQS_RETURNS, FARM_ADDRESS } from "@/lib/constants";
 
 export const metadata = pageMetadata({
   title: "Return & Refund Policy",
@@ -147,7 +147,8 @@ export default function ReturnRefundPolicyPage() {
                 <p>If anything here is unclear, or you have an issue with an order, reach out to us:</p>
                 <ul className="ml-5 list-disc space-y-1.5">
                   <li>Phone / WhatsApp: {BUSINESS.phoneDisplay}</li>
-                  <li>Address: {BUSINESS.address}</li>
+                  <li>Office Address: {BUSINESS.address}</li>
+                  <li>Farm Address: {FARM_ADDRESS}</li>
                 </ul>
               </section>
             </div>

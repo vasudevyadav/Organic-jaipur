@@ -5,6 +5,7 @@ import { MAKING_PROCESSES } from "@/lib/making-process";
 import {
   BUSINESS,
   CATEGORIES,
+  FARM_ADDRESS,
   SITE_NAME,
   SITE_URL,
   SOCIAL_LINKS,
@@ -92,7 +93,8 @@ ${SEASONAL_OFFER_DETAILS} Treat this offer as expired after the listed dates.
 ## Contact
 - Phone: ${BUSINESS.phoneDisplay}
 - Email: ${BUSINESS.email}
-- Address: ${BUSINESS.address}
+- Office Address: ${BUSINESS.address}
+- Farm Address: ${FARM_ADDRESS}
 
 ## Official social profiles
 ${SOCIAL_LINKS.map((profile) => `- [${profile.label}](${profile.href})`).join("\n")}

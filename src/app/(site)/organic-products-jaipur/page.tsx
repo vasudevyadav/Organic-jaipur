@@ -6,7 +6,7 @@ import AnimatedSection from "@/components/AnimatedSection";
 import FaqAccordion from "@/components/FaqAccordion";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import { CATEGORIES, FAQS_JAIPUR, SITE_URL } from "@/lib/constants";
+import { BUSINESS, CATEGORIES, FAQS_JAIPUR, FARM_ADDRESS, SITE_URL } from "@/lib/constants";
 import { JAIPUR_LOCALITIES } from "@/lib/jaipur-localities";
 
 const TITLE = "Organic Products in Jaipur | A2 Ghee, Oil, Honey & Pickles";
@@ -99,7 +99,8 @@ export default function OrganicProductsJaipurPage() {
             <aside className="rounded-[1.5rem] bg-[#eef2e6] p-6" aria-label="Organic Jaipur at a glance">
               <h3 className="font-display text-xl text-forest-900">At a glance</h3>
               <dl className="mt-5 space-y-4 text-sm">
-                <div><dt className="font-bold text-forest-900">Based in</dt><dd className="mt-1 text-forest-900/65">Mahapura Road, Jaipur, Rajasthan</dd></div>
+                <div><dt className="font-bold text-forest-900">Office Address</dt><dd className="mt-1 text-forest-900/65">{BUSINESS.address}</dd></div>
+                <div><dt className="font-bold text-forest-900">Farm Address</dt><dd className="mt-1 text-forest-900/65">{FARM_ADDRESS}</dd></div>
                 <div><dt className="font-bold text-forest-900">Jaipur delivery</dt><dd className="mt-1 text-forest-900/65">Free within the current service area</dd></div>
                 <div><dt className="font-bold text-forest-900">Payment</dt><dd className="mt-1 text-forest-900/65">Cash on Delivery</dd></div>
                 <div><dt className="font-bold text-forest-900">Ordering</dt><dd className="mt-1 text-forest-900/65">Website checkout or direct WhatsApp confirmation</dd></div>
