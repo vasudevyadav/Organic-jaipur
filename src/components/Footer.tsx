@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BUSINESS, CATEGORIES, SOCIAL_LINKS } from "@/lib/constants";
+import { BUSINESS, CATEGORIES, FARM_ADDRESS, SOCIAL_LINKS } from "@/lib/constants";
 import NewsletterBar from "@/components/NewsletterBar";
 import { ICONS } from "@/components/icons";
 
@@ -138,7 +138,8 @@ export default function Footer() {
             Order on WhatsApp: Get a Reply in Minutes
           </a>
           <ul className="mt-5 space-y-2.5 text-sm leading-6 text-forest-900/60">
-            <li>{BUSINESS.address}</li>
+            <li><strong>Office Address:</strong> {BUSINESS.address}</li>
+            <li><strong>Farm Address:</strong> {FARM_ADDRESS}</li>
             <li>
               <a
                 href={`tel:+91${BUSINESS.phone}`}
