@@ -10,6 +10,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model TrafficVisit {
+  id        Int      @id @default(autoincrement())
+  source    String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 enum Category {
   VEGETABLES
   FRUITS

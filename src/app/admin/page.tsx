@@ -30,6 +30,16 @@ function statusBadgeClass(status: OrderStatusValue): string {
   }
 }
 
+function getRecentTrafficSources() {
+  const trafficSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  return prisma.trafficVisit.groupBy({
+    by: ["source"],
+    where: { createdAt: { gte: trafficSince } },
+    _count: { source: true },
+    orderBy: [{ _count: { source: "desc" } }, { source: "asc" }],
+  }).catch(() => null);
+}
+
 export default async function AdminDashboardPage() {
   const realOrderFilter = { status: { not: "PAYMENT_PENDING" as const } };
   const [
@@ -41,6 +51,7 @@ export default async function AdminDashboardPage() {
     messageCount,
     recentOrders,
     recentMessages,
+    trafficSources,
   ] = await Promise.all([
     prisma.product.count(),
     prisma.order.count({ where: realOrderFilter }),
@@ -58,6 +69,7 @@ export default async function AdminDashboardPage() {
       include: { items: true },
     }),
     prisma.contactSubmission.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
+    getRecentTrafficSources(),
   ]);
 
   const totalRevenue = revenue._sum.total ?? 0;
@@ -84,6 +96,26 @@ export default async function AdminDashboardPage() {
         />
         <StatCard label="Messages" value={String(messageCount)} icon={MailIcon} />
       </div>
+
+      <section className="mt-8 rounded-2xl border border-brand-100 bg-white p-5">
+        <h2 className="font-display text-lg font-semibold text-brand-900">Traffic Sources</h2>
+        <p className="mt-1 text-sm text-foreground/60">
+          {trafficSources
+            ? `${trafficSources.reduce((total, row) => total + row._count.source, 0)} tracked visits in the last 30 days`
+            : "Traffic data is currently unavailable."}
+        </p>
+        {trafficSources?.length === 0 && <p className="mt-3 text-sm">No visits recorded yet.</p>}
+        {!!trafficSources?.length && (
+          <ul className="mt-3 divide-y divide-brand-100 text-sm">
+            {trafficSources.map(({ source, _count }) => (
+              <li key={source} className="flex justify-between gap-4 py-2">
+                <span className="break-all">{source}</span>
+                <span className="tabular-nums">{_count.source}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <div>
