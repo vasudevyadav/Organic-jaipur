@@ -4,10 +4,12 @@ import WhatsAppSticky from "@/components/WhatsAppSticky";
 import SubpageFaqSection from "@/components/SubpageFaqSection";
 import RouteScrollReset from "@/components/RouteScrollReset";
 import BusinessLocationSection from "@/components/BusinessLocationSection";
+import TrafficTracker from "@/components/TrafficTracker";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <TrafficTracker />
       <RouteScrollReset />
       <Navbar />
       {children}
