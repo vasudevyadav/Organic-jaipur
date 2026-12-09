@@ -2,9 +2,9 @@ import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import AnimatedSection from "@/components/AnimatedSection";
 import ContactForm from "@/components/ContactForm";
-import { BUSINESS } from "@/lib/constants";
+import { BUSINESS, FARM_ADDRESS } from "@/lib/constants";
 
-export const metadata = pageMetadata({ title: "Contact Organic Jaipur: Order, Track or Ask", description: "Order on WhatsApp, call us, or visit our farm on Mahapura Road, Jaipur. We reply within minutes.", alternates: { canonical: "/contact" } });
+export const metadata = pageMetadata({ title: "Contact Organic Jaipur: Order, Track or Ask", description: "Contact Organic Jaipur on WhatsApp or by phone. Find our Jaipur office and Pachewar farm addresses.", alternates: { canonical: "/contact" } });
 
 export default function ContactPage() {
   return <main className="overflow-hidden bg-[#fbf8ef]">
@@ -29,7 +29,15 @@ export default function ContactPage() {
       <div className="mx-auto grid max-w-7xl gap-7 lg:grid-cols-[.82fr_1.18fr] lg:items-start">
         <AnimatedSection className="space-y-5">
           <div className="overflow-hidden rounded-[1.7rem] border border-forest-900/8 bg-white shadow-[0_20px_60px_rgba(15,40,28,.1)]">
-            <div className="p-7 sm:p-8"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-terracotta-500">Visit the Farm</p><h2 className="mt-3 font-display text-3xl text-forest-900">Come Say Hello</h2><p className="mt-4 text-sm leading-7 text-forest-900/58">{BUSINESS.address}</p><a href={BUSINESS.mapDirectionsLink} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-forest-900 px-5 py-2.5 text-xs font-bold text-white">Get directions →</a></div>
+            <div className="p-7 sm:p-8">
+              <h2 className="font-display text-3xl text-forest-900">Office Address</h2>
+              <p className="mt-4 text-sm leading-7 text-forest-900/58">{BUSINESS.address}</p>
+              <a href={BUSINESS.mapDirectionsLink} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex rounded-full bg-forest-900 px-5 py-2.5 text-xs font-bold text-white">Office directions →</a>
+            </div>
+            <div className="border-t border-forest-900/10 p-7 sm:p-8">
+              <h2 className="font-display text-3xl text-forest-900">Farm Address</h2>
+              <p className="mt-4 text-sm leading-7 text-forest-900/58">{FARM_ADDRESS}</p>
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
