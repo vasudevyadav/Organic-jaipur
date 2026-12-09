@@ -13,7 +13,8 @@ export default function TrafficTracker() {
     const navigation = performance.getEntriesByType("navigation")[0] as
       | PerformanceNavigationTiming
       | undefined;
-    if (navigation?.type === "reload" || navigation?.type === "back_forward") return;
+    if (navigation?.type === "reload" || navigation?.type === "back_forward")
+      return;
     if (referrer?.origin === window.location.origin) return;
 
     const params = new URLSearchParams(window.location.search);
