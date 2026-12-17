@@ -50,8 +50,8 @@ export const metadata: Metadata = pageMetadata({
     "Rajasthani pickles online",
     "organic farm Jaipur Rajasthan",
     "buy A2 ghee online Jaipur",
-    "Organic Jaipur December 2026 offer",
-    "Organic Jaipur New Year 2027 offer",
+    "Organic Jaipur Christmas 2026 offer",
+    "Organic Jaipur 5% Christmas offer",
   ],
 });
 
@@ -323,12 +323,22 @@ export default async function HomePage() {
       {/* Server-rendered campaign visibility must be evaluated against request/build time. */}
       {/* eslint-disable-next-line react-hooks/purity */}
       {Date.now() < SEASONAL_OFFER_END && (
-        <section className="bg-forest-900 px-5 py-7 text-center text-white">
-          <h2 className="font-display text-2xl">{SEASONAL_OFFER_TITLE}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm">{SEASONAL_OFFER_DETAILS}</p>
-          <Link href={SEASONAL_OFFER_PATH} className="mt-3 inline-block font-semibold underline">
-            View offer details and shop
-          </Link>
+        <section className="relative isolate overflow-hidden bg-forest-900 px-5 py-10 text-white">
+          <div className="absolute -top-24 -left-16 -z-10 size-64 rounded-full border-[38px] border-honey-400/10" />
+          <div className="absolute -right-20 -bottom-28 -z-10 size-72 rounded-full bg-terracotta-500/15 blur-3xl" />
+          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 text-center sm:flex-row sm:text-left">
+            <div className="flex items-center gap-5">
+              <div className="font-display text-6xl leading-none text-honey-400 sm:text-7xl">5%</div>
+              <div>
+                <p className="text-xs font-bold tracking-[.22em] text-honey-400 uppercase">17–25 December</p>
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl">{SEASONAL_OFFER_TITLE}</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{SEASONAL_OFFER_DETAILS}</p>
+              </div>
+            </div>
+            <Link href={SEASONAL_OFFER_PATH} className="shrink-0 rounded-full bg-honey-400 px-6 py-3 text-sm font-bold text-forest-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-honey-500">
+              Shop Christmas offer →
+            </Link>
+          </div>
         </section>
       )}
 
