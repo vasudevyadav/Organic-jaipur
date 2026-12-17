@@ -444,7 +444,7 @@ export const FAQS_TERMS = [
 // Change this constant if a real delivery fee / free-shipping threshold is introduced.
 export const SHIPPING_FEE = 0;
 export const FREE_SHIPPING_THRESHOLD = 0;
-export const ONLINE_PAYMENT_DISCOUNT_PERCENT = 2;
+export const ONLINE_PAYMENT_DISCOUNT_PERCENT = 5;
 export const MAX_ORDER_DISCOUNT = 200;
 export const MANUAL_APPROVAL_CUSTOMER_MESSAGE =
   "Your order requires manual confirmation because the applied offer exceeds the maximum allowed discount. We will confirm your order shortly.";
