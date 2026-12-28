@@ -223,9 +223,9 @@ const products: SeedProduct[] = [
     category: Category.PICKLES,
     price: 269,
     originalPrice: 329,
-    unit: "500 g",
+    unit: "200 g",
     ...CHUTNEY_DETAILS,
-    imageUrl: productImage("ChatGPT Image Aug 7, 2026, 11_27_20 AM (10).png"),
+    imageUrl: productImage("200-Rajasthani-red-chili.png"),
   },
 ];
 
