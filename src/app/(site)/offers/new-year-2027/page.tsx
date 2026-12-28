@@ -1,12 +1,13 @@
 import Link from "next/link";
 import FaqJsonLd from "@/components/FaqJsonLd";
-import { CATEGORIES, ONLINE_PAYMENT_DISCOUNT_PERCENT } from "@/lib/constants";
+import { CATEGORIES } from "@/lib/constants";
 import { pageMetadata } from "@/lib/metadata";
 import { PANTRY_USES } from "@/lib/pantry-faqs";
 import {
   SEASONAL_OFFER_END,
   SEASONAL_OFFER_PATH,
   SEASONAL_OFFER_START,
+  SEASONAL_OFFER_SAVINGS,
   SEASONAL_OFFER_TITLE,
 } from "@/lib/seasonal-offer";
 
@@ -14,7 +15,7 @@ export const revalidate = 300;
 
 export const metadata = pageMetadata({
   title: SEASONAL_OFFER_TITLE,
-  description: "Organic Jaipur’s New Year 2027 offer dates, eligible 5% prepaid discount and shopping links for Bilona ghee, cold-pressed oil, raw honey and Rajasthani pickles.",
+  description: `Organic Jaipur’s New Year 2027 offer: ${SEASONAL_OFFER_SAVINGS} on eligible prepaid orders.`,
   alternates: { canonical: SEASONAL_OFFER_PATH },
   keywords: [
     "New Year 2027 offer Jaipur",
@@ -31,7 +32,7 @@ const offerFaqs = [
   },
   {
     question: "How do I get the prepaid discount?",
-    answer: `Choose online payment at checkout during the offer period. Eligible prepaid orders receive ${ONLINE_PAYMENT_DISCOUNT_PERCENT}% off. If you also use a coupon, the discounts combine only when the coupon terms allow it. Cash on Delivery is ineligible for the prepaid discount.`,
+    answer: `Choose online payment at checkout during the offer period for ${SEASONAL_OFFER_SAVINGS}. If you also use a coupon, the discounts combine only when the coupon terms allow it. Cash on Delivery is ineligible for the prepaid discount.`,
   },
 ];
 
@@ -59,7 +60,7 @@ export default function SeasonalOfferPage() {
               Bilona ghee, cold-pressed oils, raw honey aur Rajasthani pickles par eligible prepaid orders ke liye New Year saving.
             </p>
             <Link href="/products" className="mt-8 inline-flex rounded-full bg-honey-400 px-6 py-3.5 font-bold text-forest-950 shadow-[0_12px_36px_rgba(234,179,8,.2)] transition hover:-translate-y-0.5 hover:bg-honey-500">
-              Shop &amp; save 5% →
+              Shop &amp; save up to ₹50 →
             </Link>
           </div>
           <div className="relative mx-auto grid size-60 place-items-center rounded-full border border-white/15 bg-white/5 text-center shadow-2xl backdrop-blur sm:size-72">
@@ -67,7 +68,7 @@ export default function SeasonalOfferPage() {
             <div>
               <span className="block font-display text-8xl leading-none text-honey-400">5%</span>
               <span className="mt-2 block text-sm font-bold tracking-[.28em] uppercase">New Year off</span>
-              <span className="mt-3 block text-xs text-white/55">Prepaid orders</span>
+              <span className="mt-3 block text-xs text-white/55">Up to ₹50 on prepaid orders</span>
             </div>
           </div>
         </div>
@@ -77,7 +78,7 @@ export default function SeasonalOfferPage() {
           {[
             ["01", "Choose favourites", "Pick your pantry essentials"],
             ["02", "Pay online", "Select Razorpay at checkout"],
-            ["03", "Save 5%", "Discount appears automatically"],
+            ["03", "Save 5%, up to ₹50", "Discount appears automatically"],
           ].map(([number, title, copy]) => (
             <div key={number} className="rounded-xl bg-cream/70 p-4">
               <span className="text-xs font-bold text-terracotta-600">{number}</span>

@@ -8,7 +8,7 @@ import type { Address } from "@prisma/client";
 import { useCart } from "@/lib/cart";
 import { useHydrated } from "@/lib/useHydrated";
 import { formatPrice, safeImageUrl } from "@/lib/utils";
-import { seasonalOnlineDiscountPercent } from "@/lib/seasonal-offer";
+import { SEASONAL_OFFER_MAX_DISCOUNT, seasonalOnlineDiscount, seasonalOnlineDiscountPercent } from "@/lib/seasonal-offer";
 import { calculateShipping } from "@/lib/shipping";
 
 type RazorpayResponse = {
@@ -141,7 +141,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
   const onlineDiscountPercent = seasonalOnlineDiscountPercent();
   const onlinePaymentDiscount =
     effectivePaymentMethod === "RAZORPAY" && (!couponCode || couponOffer?.canStack)
-      ? ((subtotal - discount) * onlineDiscountPercent) / 100
+      ? seasonalOnlineDiscount(subtotal - discount)
       : 0;
   const total = Math.max(subtotal - discount - onlinePaymentDiscount + shippingFee, 0);
 
@@ -421,7 +421,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
                 title="Pay Online"
                 description="UPI, cards, netbanking & wallets"
                 icon="₹"
-                badge={onlineDiscountPercent > 0 && (!couponCode || couponOffer?.canStack) ? `SAVE ${onlineDiscountPercent}%` : undefined}
+                badge={onlineDiscountPercent > 0 && (!couponCode || couponOffer?.canStack) ? `SAVE ${onlineDiscountPercent}% UP TO ₹${SEASONAL_OFFER_MAX_DISCOUNT}` : undefined}
                 onClick={() => setPaymentMethod("RAZORPAY")}
               />
               <PaymentOption
@@ -503,7 +503,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
             )}
             {onlinePaymentDiscount > 0 && (
               <div className="flex justify-between rounded-xl border border-brand-300 bg-brand-50 px-3 py-2.5 font-bold text-brand-800">
-                <span>Online payment discount ({onlineDiscountPercent}%)</span>
+                <span>Online payment discount ({onlineDiscountPercent}%, max ₹{SEASONAL_OFFER_MAX_DISCOUNT})</span>
                 <span>−{formatPrice(onlinePaymentDiscount)}</span>
               </div>
             )}
