@@ -5,7 +5,7 @@ import SubpageFaqSection from "@/components/SubpageFaqSection";
 import RouteScrollReset from "@/components/RouteScrollReset";
 import BusinessLocationSection from "@/components/BusinessLocationSection";
 import TrafficTracker from "@/components/TrafficTracker";
-import ChristmasOrderModal from "@/components/ChristmasOrderModal";
+import NewYearOrderModal from "@/components/ChristmasOrderModal";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,7 +17,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SubpageFaqSection />
       <BusinessLocationSection />
       <Footer />
-      <ChristmasOrderModal />
+      <NewYearOrderModal />
       <WhatsAppSticky />
     </>
   );

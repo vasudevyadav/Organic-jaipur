@@ -40,7 +40,7 @@ const products: SeedProduct[] = [
   {
     name: "A2 Gir Cow Ghee",
     category: Category.GHEE,
-    price: 1899,
+    price: 2099,
     originalPrice: 2399,
     unit: "1 kg",
     description:
@@ -54,7 +54,7 @@ const products: SeedProduct[] = [
   {
     name: "A2 Gir Cow Ghee, 500 g",
     category: Category.GHEE,
-    price: 999,
+    price: 1199,
     originalPrice: 1299,
     unit: "500 g",
     description: "The same hand-churned, bilona-made A2 Gir Cow Ghee as our 1 kg jar, sized for a single household or a first order.",
@@ -67,7 +67,7 @@ const products: SeedProduct[] = [
   {
     name: "A2 Gir Cow Ghee, Family Pack",
     category: Category.GHEE,
-    price: 3599,
+    price: 3799,
     originalPrice: 4599,
     unit: "2 kg",
     description: "Our signature bilona-churned A2 Gir Cow Ghee in a larger jar, built for families who go through ghee daily and want to order less often.",
@@ -79,7 +79,7 @@ const products: SeedProduct[] = [
   {
     name: "A2 Desi Cow Ghee",
     category: Category.GHEE,
-    price: 1699,
+    price: 1899,
     originalPrice: 2099,
     unit: "1 kg",
     description: "Slow-cooked A2 desi cow ghee, churned the bilona way. Grainy texture and a strong, traditional aroma at a more accessible price than our Gir cow ghee.",
@@ -91,7 +91,7 @@ const products: SeedProduct[] = [
   {
     name: "Buffalo Bilona Ghee",
     category: Category.GHEE,
-    price: 1499,
+    price: 1649,
     originalPrice: 1899,
     unit: "1 kg",
     description: "Made from pure buffalo milk using the bilona churning process. Richer, creamier and higher-yielding in cooking than cow ghee, the choice halwais and traditional cooks prefer.",
@@ -103,7 +103,7 @@ const products: SeedProduct[] = [
   {
     name: "Bilona Ghee",
     category: Category.GHEE,
-    price: 1799,
+    price: 1999,
     originalPrice: 2199,
     unit: "1 kg",
     description: "Hand-churned exactly as it's made at home: curd, churned to butter, then slow-cooked to ghee. Our most traditional, no-frills jar.",

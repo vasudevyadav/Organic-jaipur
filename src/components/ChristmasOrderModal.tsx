@@ -18,9 +18,9 @@ type OfferProduct = {
   inStock: boolean;
 };
 
-const SESSION_KEY = "oj_christmas_offer_seen";
+const SESSION_KEY = "oj_new_year_offer_seen";
 
-export default function ChristmasOrderModal({ products = [] }: { products?: OfferProduct[] }) {
+export default function NewYearOrderModal({ products = [] }: { products?: OfferProduct[] }) {
   const router = useRouter();
   const { addItem } = useCart();
   const [loadedProducts, setLoadedProducts] = useState(products);
@@ -125,14 +125,14 @@ export default function ChristmasOrderModal({ products = [] }: { products?: Offe
       <section
         role="dialog"
         aria-modal="true"
-        aria-labelledby="christmas-offer-title"
+        aria-labelledby="new-year-offer-title"
         className="relative max-h-[90dvh] w-full max-w-[22rem] overflow-y-auto rounded-2xl bg-[#fffaf0] shadow-2xl sm:max-h-[92vh] sm:max-w-3xl sm:rounded-[2rem]"
       >
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border border-forest-900/10 bg-white/90 text-xl text-forest-900 shadow-sm transition hover:rotate-90 sm:top-4 sm:right-4 sm:size-10"
-          aria-label="Close Christmas offer"
+          aria-label="Close New Year offer"
         >
           ×
         </button>
@@ -142,15 +142,15 @@ export default function ChristmasOrderModal({ products = [] }: { products?: Offe
             <div className="absolute -top-16 -right-16 size-52 rounded-full border-[28px] border-honey-400/15" />
             <div className="absolute -bottom-20 -left-20 size-56 rounded-full bg-terracotta-500/20 blur-2xl" />
             <div className="relative">
-              <p className="text-[9px] font-bold tracking-[.2em] text-honey-400 uppercase sm:text-xs sm:tracking-[.24em]">Christmas Special</p>
+              <p className="text-[9px] font-bold tracking-[.2em] text-honey-400 uppercase sm:text-xs sm:tracking-[.24em]">New Year Special</p>
               <div className="mt-1 flex items-end gap-2 sm:mt-5">
                 <span className="font-display text-4xl leading-none text-honey-400 sm:text-7xl">5%</span>
                 <span className="pb-0.5 text-xs font-bold uppercase sm:pb-2 sm:text-lg">off prepaid orders</span>
               </div>
-              <h2 id="christmas-offer-title" className="mt-4 hidden max-w-none font-display text-3xl leading-tight sm:block">
-                Farm-fresh gifts for your festive table.
+              <h2 id="new-year-offer-title" className="mt-4 hidden max-w-none font-display text-3xl leading-tight sm:block">
+                Start the new year with farm-fresh goodness.
               </h2>
-              <p className="mt-3 hidden text-sm leading-6 text-white/75 sm:block">Online payment par 25 December tak. Final saving checkout par dikhegi.</p>
+              <p className="mt-3 hidden text-sm leading-6 text-white/75 sm:block">Online payment par 1 January tak. Final saving checkout par dikhegi.</p>
               <div className="mt-6 hidden flex-wrap gap-2 text-[11px] font-bold uppercase tracking-wide sm:flex">
                 <span className="rounded-full bg-white/10 px-3 py-1.5">Free Jaipur delivery</span>
                 <span className="rounded-full bg-white/10 px-3 py-1.5">Direct from farm</span>
@@ -159,7 +159,7 @@ export default function ChristmasOrderModal({ products = [] }: { products?: Offe
           </div>
 
           <div className="p-3.5 sm:p-8">
-            <p className="text-[10px] font-bold tracking-[.18em] text-terracotta-600 uppercase sm:text-xs">Quick festive order</p>
+            <p className="text-[10px] font-bold tracking-[.18em] text-terracotta-600 uppercase sm:text-xs">Quick New Year order</p>
             <div className="mt-2 flex items-center gap-2.5 rounded-xl border border-forest-900/10 bg-white p-2 sm:mt-4 sm:gap-4 sm:rounded-2xl sm:p-3">
               <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-cream sm:size-20 sm:rounded-xl">
                 <Image src={safeImageUrl(selectedProduct.imageUrl)} alt={selectedProduct.name} fill sizes="(max-width: 639px) 56px, 80px" className="object-cover" />
@@ -208,7 +208,7 @@ export default function ChristmasOrderModal({ products = [] }: { products?: Offe
                 Buy now
               </button>
             </div>
-            <Link href="/offers/christmas-2026" onClick={() => setIsOpen(false)} className="mt-2 block text-center text-[10px] font-semibold text-forest-700 underline underline-offset-4 sm:mt-4 sm:text-xs">
+            <Link href="/offers/new-year-2027" onClick={() => setIsOpen(false)} className="mt-2 block text-center text-[10px] font-semibold text-forest-700 underline underline-offset-4 sm:mt-4 sm:text-xs">
               Offer details &amp; terms
             </Link>
           </div>

@@ -14,20 +14,20 @@ export const revalidate = 300;
 
 export const metadata = pageMetadata({
   title: SEASONAL_OFFER_TITLE,
-  description: "Organic Jaipur’s Christmas 2026 offer dates, eligible 5% prepaid discount and shopping links for Bilona ghee, cold-pressed oil, raw honey and Rajasthani pickles.",
+  description: "Organic Jaipur’s New Year 2027 offer dates, eligible 5% prepaid discount and shopping links for Bilona ghee, cold-pressed oil, raw honey and Rajasthani pickles.",
   alternates: { canonical: SEASONAL_OFFER_PATH },
   keywords: [
-    "Christmas 2026 offer Jaipur",
-    "5% Christmas offer Jaipur",
-    "Bilona ghee Christmas offer 2026",
-    "cold-pressed oil Christmas offer",
+    "New Year 2027 offer Jaipur",
+    "5% New Year offer Jaipur",
+    "Bilona ghee New Year offer 2027",
+    "cold-pressed oil New Year offer",
   ],
 });
 
 const offerFaqs = [
   {
-    question: "When is the Organic Jaipur Christmas 2026 offer?",
-    answer: "The offer runs from 17 through 25 December 2026, India Standard Time.",
+    question: "When is the Organic Jaipur New Year 2027 offer?",
+    answer: "The offer runs from 28 December 2026 through 1 January 2027, India Standard Time.",
   },
   {
     question: "How do I get the prepaid discount?",
@@ -40,10 +40,10 @@ export default function SeasonalOfferPage() {
   // eslint-disable-next-line react-hooks/purity
   const now = Date.now();
   const status = now < SEASONAL_OFFER_START
-    ? "Starts 17 December 2026"
+    ? "Starts 28 December 2026"
     : now < SEASONAL_OFFER_END
-      ? "Available through 25 December 2026 (IST)"
-      : "This offer ended on 25 December 2026 (IST)";
+      ? "Available through 1 January 2027 (IST)"
+      : "This offer ended on 1 January 2027 (IST)";
 
   return (
     <main className="bg-[#fffdf8] text-forest-900">
@@ -53,10 +53,10 @@ export default function SeasonalOfferPage() {
         <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[1fr_auto]">
           <div>
             <p className="inline-flex rounded-full border border-honey-400/30 bg-honey-400/10 px-4 py-2 text-xs font-bold tracking-[.18em] text-honey-400 uppercase">{status}</p>
-            <p className="mt-7 text-sm font-bold tracking-[.28em] text-white/60 uppercase">Organic Jaipur Christmas Special</p>
-            <h1 className="mt-3 max-w-3xl font-display text-5xl leading-[.98] sm:text-7xl">Festive table, <em className="font-normal text-honey-400">farm-fresh goodness.</em></h1>
+            <p className="mt-7 text-sm font-bold tracking-[.28em] text-white/60 uppercase">Organic Jaipur New Year Special</p>
+            <h1 className="mt-3 max-w-3xl font-display text-5xl leading-[.98] sm:text-7xl">Naya saal, <em className="font-normal text-honey-400">farm-fresh goodness.</em></h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">
-              Bilona ghee, cold-pressed oils, raw honey aur Rajasthani pickles par eligible prepaid orders ke liye Christmas saving.
+              Bilona ghee, cold-pressed oils, raw honey aur Rajasthani pickles par eligible prepaid orders ke liye New Year saving.
             </p>
             <Link href="/products" className="mt-8 inline-flex rounded-full bg-honey-400 px-6 py-3.5 font-bold text-forest-950 shadow-[0_12px_36px_rgba(234,179,8,.2)] transition hover:-translate-y-0.5 hover:bg-honey-500">
               Shop &amp; save 5% →
@@ -66,7 +66,7 @@ export default function SeasonalOfferPage() {
             <div className="absolute inset-3 rounded-full border border-dashed border-honey-400/35" />
             <div>
               <span className="block font-display text-8xl leading-none text-honey-400">5%</span>
-              <span className="mt-2 block text-sm font-bold tracking-[.28em] uppercase">Christmas off</span>
+              <span className="mt-2 block text-sm font-bold tracking-[.28em] uppercase">New Year off</span>
               <span className="mt-3 block text-xs text-white/55">Prepaid orders</span>
             </div>
           </div>
