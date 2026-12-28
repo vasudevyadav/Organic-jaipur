@@ -46,7 +46,7 @@ const CATEGORY_RESOURCES: Record<
 
 const INLINE_INTERNAL_LINKS = [
   { keyword: "Organic Jaipur Store", href: "/about" },
-  { keyword: "our own farm in Jaipur", href: "/farm-to-home" },
+  { keyword: "our own farm in Pachewar, Tonk", href: "/farm-to-home" },
   { keyword: "A2 Gir Cow Ghee", href: "/products?category=GHEE" },
   { keyword: "A2 ghee", href: "/products?category=GHEE" },
   { keyword: "Bilona ghee", href: "/making-process/bilona-ghee" },
@@ -235,7 +235,7 @@ export default async function BlogPostPage({ params }: Props) {
           <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-white/60">
             By{" "}
             <Link href="/about" className="text-honey-400 underline underline-offset-4 hover:text-white">
-              Organic Jaipur farm team
+              Organic farm team in Pachewar
             </Link>{" "}
             · Reviewed {post.publishDate} · {categoryLabel(post.category)}
           </p>

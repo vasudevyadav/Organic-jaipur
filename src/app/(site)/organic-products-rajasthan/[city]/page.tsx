@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!city) return { title: "Organic Products in Rajasthan" };
 
   const title = `Organic Products in ${city.name}, Rajasthan`;
-  const description = `A2 ghee, cold-pressed mustard oil, raw honey and Rajasthani pickles shipped to ${city.name}, Rajasthan, grown and made on our own farm in Jaipur.`;
+  const description = `A2 ghee, cold-pressed mustard oil, raw honey and Rajasthani pickles shipped to ${city.name}, Rajasthan, grown and made on our own farm in Pachewar, Tonk.`;
 
   return {
     title,
@@ -81,7 +81,7 @@ export default async function RajasthanCityPage({ params }: Props) {
           <p className="mt-6 max-w-xl text-sm leading-7 text-white/68 sm:text-base">
             {city.name} is {city.blurb} We ship A2 Bilona ghee, cold-pressed mustard oil, raw honey
             and traditional Rajasthani pickles to {city.name} via courier, grown and made on our
-            own farm in Jaipur, Rajasthan.
+            own farm in Pachewar, Tonk, Rajasthan.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

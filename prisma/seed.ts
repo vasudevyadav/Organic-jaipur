@@ -1,6 +1,7 @@
 import { CHUTNEY_DETAILS } from "../src/lib/chutney";
 import { PrismaClient, Category } from "@prisma/client";
 import { getDatabaseUrl } from "../src/lib/database-url";
+import { tilOilPacks } from "./til-oil";
 
 const prisma = new PrismaClient({ datasourceUrl: getDatabaseUrl() });
 
@@ -44,7 +45,7 @@ const products: SeedProduct[] = [
     originalPrice: 2399,
     unit: "1 kg",
     description:
-      "Made the traditional bilona way: curd, hand-churned to butter, then slow-cooked to ghee. From the A2 milk of indigenous Gir cows raised on our own farm in Jaipur. Grainy texture, deep aroma, no shortcuts.",
+      "Made the traditional bilona way: curd, hand-churned to butter, then slow-cooked to ghee. From the A2 milk of indigenous Gir cows raised on our own farm in Pachewar, Tonk. Grainy texture, deep aroma, no shortcuts.",
     ingredients: "100% A2 Gir cow milk. No additives, no preservatives.",
     benefits: "Choose it for its grainy texture, deep aroma and traditional curd-churned process. The 1 kg jar suits regular family use.",
     storageInfo: "Store in a cool, dry place, away from direct sunlight. Shelf life 12 months unopened. No refrigeration needed.",
@@ -266,6 +267,8 @@ async function main() {
       },
     });
   }
+
+  await prisma.product.createMany({ data: tilOilPacks, skipDuplicates: true });
 
   await prisma.coupon.upsert({
     where: { code: "FESTIVAL10" },

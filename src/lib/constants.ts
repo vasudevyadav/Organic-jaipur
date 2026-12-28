@@ -6,7 +6,7 @@ export const SITE_URL = "https://organicjaipur.store";
 
 export const BUSINESS = {
   name: "Organic Jaipur",
-  address: "GOVINDM RESIDENCY, P.NO 109, Mahapura Rd, Jaipur, Rajasthan 302026",
+  address: "GOVINDM RESIDENCY, P.NO 109, Mahapura Road, Jaipur, Rajasthan 302026",
   farmAddress: {
     streetAddress: "Yadavo ki dhani",
     addressLocality: "Pachewar",
@@ -28,7 +28,7 @@ export const BUSINESS = {
   longitude: 75.6613163,
 } as const;
 
-export const FARM_ADDRESS = `${BUSINESS.farmAddress.streetAddress}, ${BUSINESS.farmAddress.addressLocality}, ${BUSINESS.farmAddress.addressRegion} ${BUSINESS.farmAddress.postalCode}`;
+export const FARM_ADDRESS = `${BUSINESS.farmAddress.streetAddress}, ${BUSINESS.farmAddress.addressLocality}, Tonk, ${BUSINESS.farmAddress.addressRegion} ${BUSINESS.farmAddress.postalCode}`;
 
 export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://www.instagram.com/organic_jaipur/", icon: "instagram" },
@@ -100,7 +100,7 @@ export const FAQS_HOME = [
   {
     question: "Is your honey raw, and how is it different from regular honey?",
     answer:
-      "Our raw honey comes from beehives on our own farm in Jaipur and is only lightly filtered, with no added sugar or syrup. Because it's raw, it can crystallise or turn cloudy over time — that's a natural sign of minimal processing, not spoilage.",
+      "Our raw honey comes from beehives on our own farm in Pachewar, Tonk and is only lightly filtered, with no added sugar or syrup. Because it's raw, it can crystallise or turn cloudy over time — that's a natural sign of minimal processing, not spoilage.",
   },
   {
     question: "Can I order Rajasthani pickles online from Organic Jaipur Store?",
@@ -140,12 +140,12 @@ export const FAQS_HOME = [
   {
     question: "Why does Organic Jaipur Store's ghee or oil cost more than a supermarket brand?",
     answer:
-      "The price reflects real sourcing from our own Jaipur farm, small-batch methods like bilona hand-churning and kachi ghani pressing, and direct handling by our small team rather than mass distribution. Compare the ingredients, net quantity and process listed on each product page before you decide.",
+      "The price reflects real sourcing from our own farm in Pachewar, Tonk, small-batch methods like bilona hand-churning and kachi ghani pressing, and direct handling by our small team rather than mass distribution. Compare the ingredients, net quantity and process listed on each product page before you decide.",
   },
   {
     question: "Why should I buy from Organic Jaipur Store instead of a regular grocery brand?",
     answer:
-      "Because everything on Organic Jaipur Store — the milk, the mustard, the honey and the fruit for our pickles — comes from our own farm in Jaipur rather than being bought in bulk and repacked, so we can tell you which batch a product came from and answer questions directly on WhatsApp. That's harder to get from a shelf product at a regular store.",
+      "We manage the milk, mustard and beehives for our core range at our farm in Pachewar, Tonk. Sourcing varies by recipe, so check each product page for ingredients and ask us on WhatsApp about the batch you choose.",
   },
 ] as const;
 
@@ -172,7 +172,7 @@ export const FAQS_OILS = [
   {
     question: "What is kachi ghani cold-pressed mustard oil?",
     answer:
-      "It's mustard oil extracted on a traditional wooden press at low speed without chemical solvents, retaining its characteristic pungency, aroma and colour. Our mustard and other oilseeds are grown on our own farm in Jaipur, Rajasthan.",
+      "It's mustard oil extracted on a traditional wooden press at low speed without chemical solvents, retaining its characteristic pungency, aroma and colour. Our mustard and other oilseeds are grown on our own farm in Pachewar, Tonk, Rajasthan.",
   },
   {
     question: "Is cold-pressed oil better than refined oil?",
@@ -485,7 +485,7 @@ export const TRUST_BADGES = [
   },
   {
     title: "Farm-Managed Source",
-    description: "Key ingredients are grown or managed by our Jaipur farm team.",
+    description: "Key ingredients are grown or managed by our farm team in Pachewar.",
     icon: "handshake",
   },
   {

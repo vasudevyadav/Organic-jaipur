@@ -52,8 +52,8 @@ export default function OrganicProductsJaipurPage() {
 
       <section className="hero-grain relative isolate min-h-[380px] overflow-hidden bg-[#0f281c] text-cream sm:min-h-[440px]">
         <Image
-          src="/images/generated/banner-shop-farm-v3.jpg"
-          alt="Organic Jaipur traditional pantry products"
+          src="/farm-media/ghee.jpg"
+          alt="Golden ghee being poured into a steel vessel"
           fill
           priority
           sizes="100vw"
@@ -87,7 +87,7 @@ export default function OrganicProductsJaipurPage() {
               <p className="mt-5 max-w-3xl text-lg leading-8 text-forest-900/75">
                 <strong className="text-forest-900">Organic Jaipur</strong> delivers A2 Bilona
                 ghee, wooden-ghani cold-pressed oils, raw honey and Rajasthani lal mirch chutney
-                across Jaipur. The core range is sourced or prepared through our Jaipur farm team,
+                across Jaipur. The core range is sourced or prepared through our farm team in Pachewar,
                 with ingredients, pack sizes, prices and preparation details available before you
                 order. Jaipur delivery is free and payment is Cash on Delivery.
               </p>

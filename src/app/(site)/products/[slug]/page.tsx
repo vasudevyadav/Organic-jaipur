@@ -99,6 +99,10 @@ export default async function ProductDetailPage({ params }: Props) {
   ]);
 
   const averageRating = reviewStats._avg.rating ?? 0;
+  const productDescription = product.description.replace(
+    /\bfarm in Jaipur(?:, Rajasthan)?\b/gi,
+    "farm in Pachewar, Tonk, Rajasthan",
+  );
   const reviewCount = reviewStats._count;
   const seo = productSeo(product.name, product.unit);
   const productFaqs = [...seo.faqs, ...(FAQS_BY_CATEGORY[product.category] ?? []).slice(0, 2)];
@@ -111,9 +115,9 @@ export default async function ProductDetailPage({ params }: Props) {
     : 0;
 
   return (
-    <main className="overflow-x-clip bg-[#fbf8ef] pb-28 sm:pb-0">
+    <main className="overflow-x-clip bg-[#fbf8ef] pb-36 sm:pb-0">
       <ProductJsonLd
-        product={product}
+        product={{ ...product, description: productDescription }}
         variants={availableSizes}
         averageRating={averageRating}
         reviewCount={reviewCount}
@@ -174,7 +178,7 @@ export default async function ProductDetailPage({ params }: Props) {
               />
               <div className="absolute inset-x-5 bottom-5 text-white">
                 <p className="text-[9px] font-bold uppercase tracking-[.2em] text-honey-400">
-                  Jaipur Farm-Made Pantry Essential
+                  Farm-Made Pantry Essential
                 </p>
                 <p className="mt-1 font-display text-xl">
                   Packed for safe doorstep delivery.
@@ -200,10 +204,10 @@ export default async function ProductDetailPage({ params }: Props) {
             </div>
             <h1 className="mt-5 font-display text-4xl leading-[.98] tracking-[-.035em] text-forest-900 sm:text-5xl lg:text-[2.5rem]">
               {productDisplayName(product.name, product.unit)}
+              <span className="mt-3 block text-sm font-sans font-semibold tracking-normal text-forest-700">
+                Net Quantity · {product.unit}
+              </span>
             </h1>
-            <p className="mt-3 text-sm font-semibold text-forest-700">
-              Net Quantity · {product.unit}
-            </p>
 
             {reviewCount > 0 && (
               <div className="mt-2 flex w-fit items-center gap-2 rounded-full bg-[#fff8e8] px-3 py-2 text-xs font-bold text-forest-900/60">
@@ -243,7 +247,7 @@ export default async function ProductDetailPage({ params }: Props) {
             </div>
 
             <p className="mt-5 text-[15px] leading-7 text-forest-900/65">
-              {product.description}
+              {productDescription}
             </p>
 
             {PANTRY_USES[product.category] && (

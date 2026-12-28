@@ -11,9 +11,8 @@ import {
 } from "@/components/icons";
 
 export const metadata = pageMetadata({
-  title: "Our Farm & Team in Jaipur, Rajasthan",
   description:
-    "We grow, churn, press and pack everything we sell on one farm in Jaipur. No traders, no anonymous sourcing.",
+    "Meet the Organic Jaipur team and learn how we source and prepare our pantry range, from our farm in Pachewar, Tonk to homes across Jaipur.",
   alternates: { canonical: "/about" },
 });
 
@@ -49,8 +48,8 @@ export default function AboutPage() {
     <main className="overflow-hidden bg-[#fbf8ef]">
       <section className="relative min-h-[610px] bg-forest-900 text-white">
         <Image
-          src="/images/generated/about-farm-banner-v3.png"
-          alt="Illustration representing the Organic Jaipur farm in Rajasthan"
+          src="/farm-media/cow-and-calf.jpg"
+          alt="Cow resting beside her calf"
           fill
           priority
           sizes="100vw"
@@ -73,8 +72,8 @@ export default function AboutPage() {
               अपनी मिट्टी, अपनी ज़िम्मेदारी
             </p>
             <p className="mt-5 max-w-xl text-base leading-7 text-white/68">
-              Hum jo bechte hain, use Jaipur ke apne farm par ugate, mathte,
-              press aur pack karte hain. Beech mein na trader, na anjaan source.
+              Pachewar, Tonk mein hamare farm se doodh, sarson aur shahad aate hain.
+              Har product ke ingredients aur sourcing uske page par dekhiye.
             </p>
           </AnimatedSection>
         </div>

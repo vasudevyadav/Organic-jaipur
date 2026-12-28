@@ -2,7 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { useCart, type CartItem } from "@/lib/cart";
+import { formatPrice } from "@/lib/utils";
 
 export type HeroSlide = {
   image: string;
@@ -13,10 +16,14 @@ export type HeroSlide = {
   copy: string;
   primaryCta: { label: string; href: string };
   secondaryCta: { label: string; href: string };
+  quickOrder?: Omit<CartItem, "quantity">;
 };
 
 export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
   const [active, setActive] = useState(0);
+  const [ordering, startOrderTransition] = useTransition();
+  const router = useRouter();
+  const { addItem } = useCart();
 
   function goTo(index: number) {
     setActive(index);
@@ -52,17 +59,31 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-6 text-cream/72 md:mt-6 md:text-lg md:leading-7">{slide.copy}</p>
             <div className="mt-6 grid grid-cols-2 gap-2 md:mt-8 md:flex md:flex-wrap md:gap-3">
-              <Link
+              {slide.quickOrder ? (
+                <button
+                  type="button"
+                  disabled={ordering}
+                  onClick={() => {
+                    if (!slide.quickOrder || ordering) return;
+                    addItem(slide.quickOrder);
+                    startOrderTransition(() => router.push("/checkout"));
+                  }}
+                  className="flex flex-col items-center justify-center rounded-full bg-honey-400 px-3 py-3 text-xs font-bold text-forest-900 transition hover:bg-white disabled:opacity-60 md:px-7 md:text-sm"
+                >
+                  {ordering ? "Checkout khol rahe hain…" : "Gir Ghee Order Karein →"}
+                  <span className="text-[11px]">{slide.quickOrder.unit} · {formatPrice(slide.quickOrder.price)}</span>
+                </button>
+              ) : <Link
                 href={slide.primaryCta.href}
                 className="flex items-center justify-center whitespace-nowrap rounded-full bg-honey-400 px-3 py-3 text-xs font-bold text-forest-900 shadow-[0_12px_35px_rgba(240,184,77,.2)] transition hover:-translate-y-0.5 hover:bg-white md:px-7 md:py-3.5 md:text-sm"
               >
                 {slide.primaryCta.label} →
-              </Link>
+              </Link>}
               <Link
-                href={slide.secondaryCta.href}
+                href={slide.quickOrder ? slide.primaryCta.href : slide.secondaryCta.href}
                 className="flex items-center justify-center whitespace-nowrap rounded-full border border-white/35 bg-white/8 px-3 py-3 text-xs font-semibold backdrop-blur-sm transition hover:bg-white hover:text-forest-900 md:px-7 md:py-3.5 md:text-sm"
               >
-                {slide.secondaryCta.label}
+                {slide.quickOrder ? "Dusre Packs Dekhein" : slide.secondaryCta.label}
               </Link>
             </div>
           </div>

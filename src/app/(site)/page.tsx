@@ -67,7 +67,7 @@ const SHOP_CATEGORIES: CategoryType[] = [
 const heroSlides: HeroSlide[] = [
   {
     image: "/images/generated/banner-ghee-farm-v4.png",
-    alt: "Illustration of traditional wooden bilona ghee preparation in Jaipur",
+    alt: "Illustration of traditional ghee preparation with a wooden bilona",
     focal: "object-right sm:object-center",
     eyebrow: "Jaipur Aur Rajasthan Ki Rasoi Ke Liye",
     title: (
@@ -179,7 +179,7 @@ const journeySteps = [
 const experienceReasons = [
   {
     title: "Jiska Source Aap Pooch Sakein",
-    copy: "Gir cows, sarson ke khet aur managed beehives—sab hamari Jaipur farm team sambhalti hai.",
+    copy: "Gir cows, sarson ke khet aur managed beehives—sab hamari farm team in Pachewar sambhalti hai.",
     icon: HandshakeIcon,
   },
   {
@@ -203,7 +203,7 @@ const gheeDecisionChecks = [
   {
     number: "01",
     title: "Doodh Kahan Se Aata Hai?",
-    copy: "Hamare ghee ki shuruwat apni Jaipur farm par paali gayi cows ke doodh se hoti hai.",
+    copy: "Hamare ghee ki shuruwat Pachewar, Tonk mein apne farm par paali gayi cows ke doodh se hoti hai.",
   },
   {
     number: "02",
@@ -275,6 +275,9 @@ export default async function HomePage() {
   const bestSellers = pickDiverseByCategory(bestSellerCandidates, 5);
   const bestSellerIds = new Set(bestSellers.map((p) => p.id));
   const gheeCandidates = allProducts.filter((p) => p.category === "GHEE");
+  const quickOrderGhee = gheeCandidates.find(
+    (product) => product.inStock && product.name === "A2 Gir Cow Ghee" && product.unit === "1 kg",
+  );
   const oilCandidates = allProducts.filter((p) => p.category === "MUSTARD_OIL");
   const honeyCandidates = allProducts.filter((p) => p.category === "HONEY");
   const pickleCandidates = allProducts.filter((p) => p.category === "PICKLES");
@@ -315,7 +318,23 @@ export default async function HomePage() {
   return (
     <main className="overflow-hidden">
       <HeroCarousel
-        slides={[heroSlides[0], heroSlides[2], heroSlides[3], heroSlides[1]]}
+        slides={[
+          {
+            ...heroSlides[0],
+            quickOrder: quickOrderGhee && {
+              productId: quickOrderGhee.id,
+              slug: quickOrderGhee.slug,
+              name: quickOrderGhee.name,
+              price: quickOrderGhee.price,
+              unit: quickOrderGhee.unit,
+              weight: quickOrderGhee.weight,
+              imageUrl: quickOrderGhee.imageUrl,
+            },
+          },
+          heroSlides[2],
+          heroSlides[3],
+          heroSlides[1],
+        ]}
       />
 
       <TrustTicker />
@@ -684,7 +703,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-forest-900/65 sm:text-base">
               Product, process aur source ko samajhne ke liye seedhi, practical guides—hamari
-              Jaipur farm team ke experience se.
+              farm team in Pachewar ke experience se.
             </p>
           </div>
           <Link

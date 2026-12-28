@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!locality) return { title: "Organic Products in Jaipur" };
 
   const title = `A2 Ghee Near ${locality.name}, Jaipur`;
-  const description = `Looking for A2 ghee near ${locality.name}? We deliver A2 Bilona ghee, cold-pressed mustard oil, raw honey and Rajasthani pickles, grown and made on our own farm in Jaipur.`;
+  const description = `Looking for A2 ghee near ${locality.name}? We deliver A2 Bilona ghee, cold-pressed mustard oil, raw honey and Rajasthani pickles, grown and made on our own farm in Pachewar, Tonk.`;
 
   return {
     title,
@@ -103,10 +103,9 @@ export default async function JaipurLocalityPage({ params }: Props) {
             <em className="font-normal text-honey-400">Organic Jaipur Ke Saath.</em>
           </h1>
           <p className="mt-6 max-w-xl text-sm leading-7 text-white/68 sm:text-base">
-            {locality.name} is {locality.blurb} Looking for A2 ghee near {locality.name}? We
-            deliver A2 Bilona ghee, cold-pressed mustard oil, raw honey and traditional
-            Rajasthani pickles to homes in {locality.name}, grown and made on our own farm in
-            Jaipur, Rajasthan.
+            {locality.name} is {locality.blurb} Order A2 Bilona ghee, cold-pressed mustard
+            oil, raw honey and Rajasthani pickles for home delivery in {locality.name}.
+            Our farm is in Pachewar, Tonk.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -138,13 +137,19 @@ export default async function JaipurLocalityPage({ params }: Props) {
             near {locality.name}, Organic Jaipur delivers A2 Bilona ghee, cold-pressed mustard
             oil, raw honey and Rajasthani lal mirch chutney to homes in
             {" "}{locality.name}. Delivery is free within the current Jaipur service area and payment
-            is Cash on Delivery. Send your complete address and PIN code on WhatsApp so the Jaipur
+            options include Cash on Delivery and online payment for eligible addresses. Send your complete address and PIN code on WhatsApp so the Jaipur
             team can confirm stock and the available delivery slot before dispatch.
           </p>
           <p className="mt-4 text-sm leading-6 text-forest-900/55">
             Service information reviewed by the Organic Jaipur fulfilment team on{" "}
             <time dateTime="2026-08-21">21 August 2026</time>. Delivery timing depends on order
             time, stock and the day&apos;s route.
+            {locality.slug === "ajmer-road" && (
+              <> For office details and directions to Mahapura Road, see our <Link href="/contact" className="underline">contact page</Link>.</>
+            )}
+            {["tonk-road", "pratap-nagar"].includes(locality.slug) && (
+              <> For home delivery, include your colony or apartment name along with your PIN code when confirming your address.</>
+            )}
           </p>
         </article>
       </section>

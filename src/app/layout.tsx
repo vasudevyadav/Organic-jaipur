@@ -58,13 +58,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: `${SITE_NAME}: Best A2 Ghee & Organic Products`,
     description:
-      "Organic Jaipur Store: own-farm A2 ghee, cold-pressed oils, raw honey and Rajasthani pickles, grown and made in Jaipur, Rajasthan.",
+      "Organic Jaipur Store: own-farm A2 ghee, cold-pressed oils, raw honey and Rajasthani pickles, sourced or prepared through our farm in Pachewar, Tonk.",
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME}: Best A2 Ghee & Organic Products`,
     description:
-      "Organic Jaipur Store: own-farm A2 ghee, cold-pressed oils, raw honey and Rajasthani pickles, grown and made in Jaipur, Rajasthan.",
+      "Organic Jaipur Store: own-farm A2 ghee, cold-pressed oils, raw honey and Rajasthani pickles, sourced or prepared through our farm in Pachewar, Tonk.",
   },
   robots: { index: true, follow: true },
 };
