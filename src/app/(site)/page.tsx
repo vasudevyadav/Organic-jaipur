@@ -50,8 +50,8 @@ export const metadata: Metadata = pageMetadata({
     "Rajasthani pickles online",
     "organic farm Jaipur Rajasthan",
     "buy A2 ghee online Jaipur",
-    "Organic Jaipur Christmas 2026 offer",
-    "Organic Jaipur 5% Christmas offer",
+    "Organic Jaipur New Year 2027 offer",
+    "Organic Jaipur 5% New Year offer",
   ],
 });
 
@@ -330,13 +330,13 @@ export default async function HomePage() {
             <div className="flex items-center gap-5">
               <div className="font-display text-6xl leading-none text-honey-400 sm:text-7xl">5%</div>
               <div>
-                <p className="text-xs font-bold tracking-[.22em] text-honey-400 uppercase">17–25 December</p>
+                <p className="text-xs font-bold tracking-[.22em] text-honey-400 uppercase">28 December–1 January</p>
                 <h2 className="mt-1 font-display text-2xl sm:text-3xl">{SEASONAL_OFFER_TITLE}</h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-white/75">{SEASONAL_OFFER_DETAILS}</p>
               </div>
             </div>
             <Link href={SEASONAL_OFFER_PATH} className="shrink-0 rounded-full bg-honey-400 px-6 py-3 text-sm font-bold text-forest-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-honey-500">
-              Shop Christmas offer →
+              Shop New Year offer →
             </Link>
           </div>
         </section>
