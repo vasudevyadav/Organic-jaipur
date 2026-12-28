@@ -54,7 +54,7 @@ const products: SeedProduct[] = [
   {
     name: "A2 Gir Cow Ghee, 500 g",
     category: Category.GHEE,
-    price: 1199,
+    price: 1099,
     originalPrice: 1299,
     unit: "500 g",
     description: "The same hand-churned, bilona-made A2 Gir Cow Ghee as our 1 kg jar, sized for a single household or a first order.",
@@ -67,7 +67,7 @@ const products: SeedProduct[] = [
   {
     name: "A2 Gir Cow Ghee, Family Pack",
     category: Category.GHEE,
-    price: 3799,
+    price: 3999,
     originalPrice: 4599,
     unit: "2 kg",
     description: "Our signature bilona-churned A2 Gir Cow Ghee in a larger jar, built for families who go through ghee daily and want to order less often.",
