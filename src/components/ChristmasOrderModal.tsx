@@ -145,7 +145,7 @@ export default function NewYearOrderModal({ products = [] }: { products?: OfferP
               <p className="text-[9px] font-bold tracking-[.2em] text-honey-400 uppercase sm:text-xs sm:tracking-[.24em]">New Year Special</p>
               <div className="mt-1 flex items-end gap-2 sm:mt-5">
                 <span className="font-display text-4xl leading-none text-honey-400 sm:text-7xl">5%</span>
-                <span className="pb-0.5 text-xs font-bold uppercase sm:pb-2 sm:text-lg">off prepaid orders</span>
+                <span className="pb-0.5 text-xs font-bold uppercase sm:pb-2 sm:text-lg">off prepaid orders, up to ₹50</span>
               </div>
               <h2 id="new-year-offer-title" className="mt-4 hidden max-w-none font-display text-3xl leading-tight sm:block">
                 Start the new year with farm-fresh goodness.
