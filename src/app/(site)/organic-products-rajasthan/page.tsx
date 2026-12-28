@@ -11,7 +11,7 @@ import { RAJASTHAN_CITIES } from "@/lib/rajasthan-cities";
 
 const TITLE = "Organic Products in Rajasthan | Ghee, Oil, Honey & Pickles";
 const DESCRIPTION =
-  "A2 ghee, cold-pressed mustard oil, raw honey and Rajasthani pickles, grown and made on our own farm in Jaipur, shipped across Rajasthan including Jodhpur, Udaipur, Kota and Ajmer.";
+  "A2 ghee, cold-pressed mustard oil, raw honey and Rajasthani pickles, grown and made on our own farm in Pachewar, Tonk, shipped across Rajasthan including Jodhpur, Udaipur, Kota and Ajmer.";
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
@@ -51,8 +51,8 @@ export default function OrganicProductsRajasthanPage() {
 
       <section className="hero-grain relative isolate min-h-[380px] overflow-hidden bg-[#0f281c] text-cream sm:min-h-[440px]">
         <Image
-          src="/images/generated/banner-shop-farm-v3.jpg"
-          alt="Organic Jaipur products shipped across Rajasthan"
+          src="/farm-media/ghee.jpg"
+          alt="Golden ghee being poured into a steel vessel"
           fill
           priority
           sizes="100vw"
@@ -68,7 +68,7 @@ export default function OrganicProductsRajasthanPage() {
           </h1>
           <p className="mt-6 max-w-xl text-sm leading-7 text-white/68 sm:text-base">
             A2 Bilona ghee, cold-pressed mustard oil, raw honey and traditional Rajasthani pickles,
-            grown and made on our own farm in Jaipur, and shipped via courier to homes across
+            grown and made on our own farm in Pachewar, Tonk, and shipped via courier to homes across
             Rajasthan.
           </p>
         </AnimatedSection>

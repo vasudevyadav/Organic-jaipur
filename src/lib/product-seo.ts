@@ -1,6 +1,6 @@
+import { productNameIncludesUnit } from "@/lib/utils";
+
 type ProductSeoProfile = {
-  title: string;
-  description: string;
   imageAlt: string;
   searchPhrase: string;
   processHref: string;
@@ -9,8 +9,6 @@ type ProductSeoProfile = {
 
 const profiles: Record<string, ProductSeoProfile> = {
   "A2 Gir Cow Ghee": {
-    title: "A2 Gir Cow Ghee in Jaipur | Bilona Ghee",
-    description: "Buy A2 Gir Cow Ghee made by the curd-churned Bilona method in Jaipur. See the current price, pack size, ingredients and delivery details.",
     imageAlt: "Jar of Organic Jaipur A2 Gir Cow Ghee",
     searchPhrase: "A2 Gir Cow Ghee in Jaipur",
     processHref: "/making-process/bilona-ghee",
@@ -20,8 +18,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "A2 Desi Cow Ghee": {
-    title: "A2 Desi Cow Ghee in Jaipur | Bilona Method",
-    description: "Order A2 Desi Cow Ghee made with the traditional Bilona process. Check the current Jaipur price, net quantity, ingredients and delivery options.",
     imageAlt: "Jar of Organic Jaipur A2 Desi Cow Ghee",
     searchPhrase: "A2 Desi Cow Ghee in Jaipur",
     processHref: "/making-process/bilona-ghee",
@@ -31,8 +27,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Buffalo Bilona Ghee": {
-    title: "Buffalo Bilona Ghee in Jaipur | Buy Online",
-    description: "Buy Buffalo Bilona Ghee in Jaipur for cooking and sweets. Compare the current price, net quantity, ingredients, Bilona process and delivery details.",
     imageAlt: "Jar of Organic Jaipur Buffalo Bilona Ghee",
     searchPhrase: "Buffalo Bilona Ghee in Jaipur",
     processHref: "/making-process/bilona-ghee",
@@ -42,8 +36,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Bilona Ghee": {
-    title: "Traditional Bilona Ghee in Jaipur | Buy Online",
-    description: "Shop traditional Bilona Ghee in Jaipur. View the current price, pack size, ingredient statement, curd-churned process and Rajasthan shipping details.",
     imageAlt: "Jar of traditional Bilona Ghee from Organic Jaipur",
     searchPhrase: "Traditional Bilona Ghee in Jaipur",
     processHref: "/making-process/bilona-ghee",
@@ -53,8 +45,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Kachi Ghani Black Mustard Oil": {
-    title: "Cold-Pressed Mustard Oil in Jaipur | 1 L",
-    description: "Buy Kachi Ghani black mustard oil in Jaipur. Check the current 1 L price, ingredient, wooden-press process and delivery across Rajasthan.",
     imageAlt: "Bottle of Organic Jaipur Kachi Ghani black mustard oil",
     searchPhrase: "Cold-Pressed Mustard Oil in Jaipur",
     processHref: "/making-process/cold-pressed-oil",
@@ -64,8 +54,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Raw Wild Forest Honey": {
-    title: "Raw Honey in Jaipur | Wild Forest Honey 500 g",
-    description: "Buy Raw Wild Forest Honey in Jaipur. See the current 500 g price, ingredient, storage guidance and Rajasthan delivery information.",
     imageAlt: "Jar of Organic Jaipur Raw Wild Forest Honey",
     searchPhrase: "Raw Honey in Jaipur",
     processHref: "/making-process/raw-honey",
@@ -75,8 +63,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Wood-Pressed Groundnut Oil": {
-    title: "Wood-Pressed Groundnut Oil in Jaipur | 1 L",
-    description: "Order wood-pressed Groundnut Oil in Jaipur. Check the current 1 L price, ingredient, storage information and doorstep delivery options.",
     imageAlt: "Bottle of Organic Jaipur wood-pressed groundnut oil",
     searchPhrase: "Wood-Pressed Groundnut Oil in Jaipur",
     processHref: "/making-process/cold-pressed-oil",
@@ -86,8 +72,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Cold-Pressed Coconut Oil": {
-    title: "Cold-Pressed Coconut Oil in Jaipur | 1 L",
-    description: "Buy Cold-Pressed Coconut Oil in Jaipur. View the current 1 L price, ingredient, storage guidance and local delivery information.",
     imageAlt: "Bottle of Organic Jaipur cold-pressed coconut oil",
     searchPhrase: "Cold-Pressed Coconut Oil in Jaipur",
     processHref: "/making-process/cold-pressed-oil",
@@ -97,8 +81,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Green Chilli Pickle": {
-    title: "Green Chilli Pickle in Jaipur | 500 g",
-    description: "Order Green Chilli Pickle in Jaipur. See the current 500 g price, complete ingredient statement, storage guidance and delivery details.",
     imageAlt: "Jar of Organic Jaipur Green Chilli Pickle",
     searchPhrase: "Green Chilli Pickle in Jaipur",
     processHref: "/making-process/traditional-pickles",
@@ -108,8 +90,6 @@ const profiles: Record<string, ProductSeoProfile> = {
     ],
   },
   "Rajasthani Laal Mirch Chutney": {
-    title: "Rajasthani Laal Mirch Chutney in Jaipur",
-    description: "Order Rajasthani Laal Mirch Chutney in Jaipur. Check the current price, ingredients including milk allergens, pack size and delivery details.",
     imageAlt: "Jar of Organic Jaipur Rajasthani Laal Mirch Chutney",
     searchPhrase: "Rajasthani Laal Mirch Chutney in Jaipur",
     processHref: "/making-process/laal-mirch-chutney",
@@ -120,10 +100,18 @@ const profiles: Record<string, ProductSeoProfile> = {
   },
 };
 
-export function productSeo(name: string, unit: string): ProductSeoProfile {
-  return profiles[name] ?? {
-    title: `Buy ${name} Online in Jaipur`,
-    description: `Buy ${name} (${unit}) from Organic Jaipur. See the current price, ingredients, storage information and delivery details.`,
+export function productSeo(name: string, unit: string): ProductSeoProfile & { title: string; description: string } {
+  const family = name.split(",")[0].trim();
+  const profile = profiles[name] ?? profiles[family];
+  const packName = productNameIncludesUnit(name, unit) ? name : `${name} ${unit}`;
+  const title = `${packName} | Jaipur Delivery`;
+  const description = `Shop ${packName} from Organic Jaipur. Check the current price, ingredients and delivery options for Jaipur and beyond.`;
+
+  if (profile) return { ...profile, title, description, imageAlt: `${profile.imageAlt} · ${unit}` };
+
+  return {
+    title,
+    description,
     imageAlt: `${name} ${unit} pack from Organic Jaipur`,
     searchPhrase: `${name} in Jaipur`,
     processHref: "/farm-to-home",

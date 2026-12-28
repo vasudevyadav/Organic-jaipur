@@ -10,7 +10,7 @@ import { BLOG_POSTS } from "@/lib/blog-posts";
 export const metadata: Metadata = pageMetadata({
   title: "Organic Food Blog India | A2 Ghee, Oil & Honey Guides",
   description:
-    "Organic Jaipur Store guides from our Jaipur farm on A2 ghee, bilona ghee, kachi ghani mustard oil and raw honey for readers in Rajasthan and across India.",
+    "Organic Jaipur Store guides from our farm in Pachewar, Tonk on A2 ghee, bilona ghee, kachi ghani mustard oil and raw honey for readers in Rajasthan and across India.",
   alternates: { canonical: "/blog" },
   keywords: [
     "Organic Jaipur blog",
@@ -29,8 +29,8 @@ export default function BlogIndexPage() {
 
       <section className="hero-grain relative isolate min-h-[300px] overflow-hidden bg-[#0f281c] text-cream sm:min-h-[360px]">
         <Image
-          src="/images/generated/banner-shop-farm-v3.jpg"
-          alt="Organic Jaipur Store products at a Rajasthan farm"
+          src="/farm-media/ghee.jpg"
+          alt="Golden ghee being poured into a steel vessel"
           fill
           priority
           sizes="100vw"
@@ -46,7 +46,7 @@ export default function BlogIndexPage() {
             <em className="font-normal text-honey-400">&amp; Raw Honey, Explained.</em>
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-6 text-white/60 sm:text-base">
-            Process-first guides from our Jaipur farm for families across Rajasthan and India —
+            Process-first guides from our farm in Pachewar, Tonk for families across Rajasthan and India —
             clear sourcing, honest comparisons and no invented lab claims.
           </p>
         </AnimatedSection>

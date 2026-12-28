@@ -16,7 +16,7 @@ export default function OrganizationJsonLd() {
     name: BUSINESS.name,
     alternateName: ["Organic Jaipur", "Organic Jaipur Store"],
     description:
-      "Organic Jaipur Store is a Jaipur farm brand offering Bilona A2 ghee, cold-pressed oils, raw honey, and traditional Rajasthani pickles and chutneys.",
+      "Organic Jaipur Store is a Jaipur-based store with a farm in Pachewar, Tonk offering Bilona A2 ghee, cold-pressed oils, raw honey, and traditional Rajasthani pickles and chutneys.",
     url: SITE_URL,
     logo: `${SITE_URL}/product/download.png`,
     image: `${SITE_URL}/images/founder-with-a2-ghee-v1.png`,

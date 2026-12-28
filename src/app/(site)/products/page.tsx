@@ -159,8 +159,8 @@ export default async function ProductsPage({ searchParams }: Props) {
       />
       <section className="hero-grain relative isolate min-h-[420px] overflow-hidden bg-[#0f281c] text-cream sm:min-h-[480px]">
         <Image
-          src="/images/generated/banner-shop-farm-v3.jpg"
-          alt="Illustration of Organic Jaipur ghee, oil, honey and chutney"
+          src="/farm-media/ghee.jpg"
+          alt="Golden ghee being poured into a steel vessel"
           fill
           priority
           sizes="100vw"

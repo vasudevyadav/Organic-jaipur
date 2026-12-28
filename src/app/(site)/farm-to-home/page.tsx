@@ -51,8 +51,8 @@ export default function FarmToHomePage() {
     <main className="overflow-hidden bg-[#fbf8ef]">
       <section className="relative min-h-[560px] overflow-hidden bg-forest-900 text-white">
         <Image
-          src="/images/generated/banner-shop-farm-v3.jpg"
-          alt="Illustration of Organic Jaipur products in a Rajasthan farm setting"
+          src="/farm-media/cow-and-calf.jpg"
+          alt="Cow resting beside her calf"
           fill
           priority
           sizes="100vw"
@@ -179,6 +179,50 @@ export default function FarmToHomePage() {
                   <div className="absolute inset-0 bg-linear-to-t from-forest-900/25 to-transparent" />
                 </div>
               </AnimatedSection>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="farm-gallery-title" className="px-5 py-10 sm:px-8 sm:py-16">
+        <div className="mx-auto max-w-7xl">
+          <h2 id="farm-gallery-title" className="font-display text-4xl text-forest-900 sm:text-5xl">
+            Apne Farm Ki Ek Jhalak
+          </h2>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+            {[
+              { src: "cow-and-calf.jpg", alt: "Brown cow resting beside her spotted calf" },
+              { src: "cow.jpg", alt: "Cow resting in the farm courtyard" },
+              { src: "buffalo.jpg", alt: "Buffalo standing beside the farm shed" },
+              { src: "ghee.jpg", alt: "Golden ghee being poured into a steel vessel" },
+            ].map(({ src, alt }) => (
+              <div key={src} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-cream">
+                <Image src={`/farm-media/${src}`} alt={alt} fill sizes="(min-width: 1280px) 300px, (min-width: 640px) 25vw, 50vw" className="object-cover" />
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-5">
+            {[
+              { src: "fields.mp4", label: "Khet ki ek jhalak" },
+              { src: "harvest.mp4", label: "Khet mein katai ka kaam" },
+              { src: "ghee.mp4", label: "Ghee ki ek jhalak" },
+              { src: "honeycomb.mp4", label: "Shahad nikalte hue" },
+            ].map(({ src, label }) => (
+              <figure key={src} className="overflow-hidden rounded-xl border border-forest-900/10">
+                <video
+                  controls
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  aria-label={label}
+                  className="aspect-[9/16] max-h-[28rem] w-full bg-forest-950"
+                >
+                  <source src={`/farm-media/${src}`} type="video/mp4" />
+                  <a href={`/farm-media/${src}`}>{label} video dekhein</a>
+                </video>
+                <figcaption className="px-3 py-2 text-sm font-semibold text-forest-900">{label}</figcaption>
+              </figure>
             ))}
           </div>
         </div>

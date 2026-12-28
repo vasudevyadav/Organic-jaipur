@@ -53,16 +53,16 @@ export default function ProductPurchasePanel({ product }: Props) {
           type="button"
           aria-label="Decrease quantity"
           onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-          className="h-10 w-10 rounded-full text-lg text-forest-900/70 transition hover:bg-white"
+          className="h-8 w-7 rounded-full text-lg text-forest-900/70 transition hover:bg-white sm:h-10 sm:w-10"
         >
           −
         </button>
-        <span className="w-8 text-center text-sm font-semibold text-forest-900">{quantity}</span>
+        <span className="w-5 text-center text-sm font-semibold text-forest-900 sm:w-8">{quantity}</span>
         <button
           type="button"
           aria-label="Increase quantity"
           onClick={() => setQuantity((q) => Math.min(50, q + 1))}
-          className="h-10 w-10 rounded-full text-lg text-forest-900/70 transition hover:bg-white"
+          className="h-8 w-7 rounded-full text-lg text-forest-900/70 transition hover:bg-white sm:h-10 sm:w-10"
         >
           +
         </button>
@@ -72,7 +72,7 @@ export default function ProductPurchasePanel({ product }: Props) {
         type="button"
         onClick={handleAddToCart}
         disabled={!product.inStock}
-        className="flex-1 rounded-full border border-forest-900 px-6 py-3.5 text-sm font-bold text-forest-900 transition hover:bg-forest-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-full border border-forest-900 px-2 py-3 text-xs font-bold text-forest-900 transition hover:bg-forest-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-3.5 sm:text-sm"
       >
         {added ? `Added ${quantity} to Cart ✓` : `Add ${quantity} to Cart`}
       </button>
@@ -81,7 +81,7 @@ export default function ProductPurchasePanel({ product }: Props) {
         type="button"
         onClick={handleBuyNow}
         disabled={!product.inStock}
-        className="flex-1 rounded-full bg-honey-400 px-6 py-3.5 text-sm font-bold text-forest-900 shadow-[0_10px_25px_rgba(240,184,77,.28)] transition hover:-translate-y-0.5 hover:bg-honey-500 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-full bg-honey-400 px-2 py-3 text-xs font-bold text-forest-900 shadow-[0_10px_25px_rgba(240,184,77,.28)] transition hover:-translate-y-0.5 hover:bg-honey-500 disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-3.5 sm:text-sm"
       >
         Buy Now
       </button>
@@ -98,7 +98,7 @@ export default function ProductPurchasePanel({ product }: Props) {
         <span className="px-2"><b className="block text-xs text-forest-900">Real support</b>On WhatsApp</span>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-forest-900/10 bg-white p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] sm:hidden">
+      <div className="fixed inset-x-0 bottom-16 z-40 flex items-center gap-3 border-t border-forest-900/10 bg-white p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] sm:hidden">
         <span className="shrink-0 text-sm font-semibold text-terracotta-500">{formatPrice(product.price)}</span>
         {controls}
       </div>
