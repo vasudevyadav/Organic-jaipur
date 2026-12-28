@@ -151,8 +151,8 @@ export default function ProductFilters() {
         </button>
       </div>
 
-      <aside className="hidden self-start lg:block lg:w-72 lg:shrink-0">
-        <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-[1.5rem] border border-forest-900/10 bg-[#fbf8ef] shadow-[0_14px_40px_rgba(15,40,28,.09)]">
+      <aside aria-label="Product categories and filters" className="hidden self-start lg:sticky lg:top-28 lg:block lg:w-72 lg:shrink-0">
+        <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-[1.5rem] border border-forest-900/10 bg-[#fbf8ef] shadow-[0_14px_40px_rgba(15,40,28,.09)]">
           <div className="border-b border-forest-900/8 bg-forest-900 px-6 py-5 text-cream">
             <div className="flex items-center justify-between"><h2 className="font-display text-xl">Refine your shelf</h2>{activeCount > 0 && <span className="rounded-full bg-honey-400 px-2 py-1 text-[10px] font-bold text-forest-900">{activeCount} active</span>}</div>
             <p className="mt-1 text-xs text-white/50">Find exactly what your kitchen needs.</p>
