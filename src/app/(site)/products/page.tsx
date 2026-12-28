@@ -265,17 +265,28 @@ export default async function ProductsPage({ searchParams }: Props) {
         </div>
       </div>
 
-      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
-        <p className="text-xs font-bold tracking-[.2em] text-terracotta-500 uppercase">
-          Aapke Sawaal
-        </p>
-        <h2 className="mt-3 font-display text-3xl text-forest-900 sm:text-4xl">
-          {activeLabel
-            ? `${activeLabel} Ke Sawaal, Hamare Jawaab`
-            : "Sawaal Aapke, Jawaab Hamare"}
-        </h2>
-        <div className="mt-8 max-w-3xl">
-          <FaqAccordion items={faqItems} />
+      <section className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-12">
+        <div className="min-w-0">
+          <p className="text-xs font-bold tracking-[.2em] text-terracotta-500 uppercase">
+            Aapke Sawaal
+          </p>
+          <h2 className="mt-3 font-display text-3xl text-forest-900 sm:text-4xl">
+            {activeLabel
+              ? `${activeLabel} Ke Sawaal, Hamare Jawaab`
+              : "Sawaal Aapke, Jawaab Hamare"}
+          </h2>
+          <div className="mt-8 max-w-3xl">
+            <FaqAccordion items={faqItems} />
+          </div>
+        </div>
+        <div className="relative mx-auto aspect-square w-full max-w-[500px]">
+          <Image
+            src="/images/founder-with-a2-ghee-v1.png"
+            alt="Organic Jaipur founder holding A2 Gir Cow Ghee"
+            fill
+            sizes="(min-width: 1024px) 40vw, (min-width: 560px) 500px, 90vw"
+            className="object-contain object-bottom"
+          />
         </div>
       </section>
 
