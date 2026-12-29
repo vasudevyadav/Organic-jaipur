@@ -34,6 +34,7 @@ export const SOCIAL_LINKS = [
   { label: "Instagram", href: "https://www.instagram.com/organic_jaipur/", icon: "instagram" },
   { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61578630741169", icon: "facebook" },
   { label: "YouTube", href: "https://www.youtube.com/channel/UCy9VyjaqMNM74n1pcosIPDA", icon: "youtube" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/organic-jaipur-a0a409459/", icon: "linkedin" },
 ] as const;
 export const CATEGORIES = [
   { value: "GHEE", label: "Ghee" },
