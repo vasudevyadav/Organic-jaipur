@@ -809,7 +809,7 @@ export default async function HomePage() {
             Farm Se Rasoi Tak,{" "}
             <em className="font-normal text-brand-700">Har Update Yahin.</em>
           </h2>
-          <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 text-left [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:mt-9 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-4">
+          <div className="-mx-5 mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 text-left [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:mt-9 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-5 lg:[&>a]:px-4 xl:[&>a]:px-6">
             <a
               href={SOCIAL_LINKS[0].href}
               target="_blank"
@@ -847,6 +847,19 @@ export default async function HomePage() {
               </p>
               <p className="mt-2 text-sm text-forest-900/70">
                 Farm, process aur product videos dekhiye
+              </p>
+            </a>
+            <a
+              href={SOCIAL_LINKS[3].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-[78vw] shrink-0 snap-center rounded-[1.4rem] border border-[#0a66c2]/15 bg-[#f3f8fc] px-7 py-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md md:w-auto md:px-8 md:py-7"
+            >
+              <p className="text-3xl font-black tracking-tight text-[#0a66c2]">
+                LinkedIn
+              </p>
+              <p className="mt-2 text-sm text-forest-900/70">
+                Business updates aur partnerships ke liye humse judiye
               </p>
             </a>
             <a

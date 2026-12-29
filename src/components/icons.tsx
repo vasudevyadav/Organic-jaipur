@@ -105,6 +105,15 @@ export function WhatsAppIcon({ className }: IconProps) {
   );
 }
 
+export function LinkedInIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <circle cx="5" cy="5" r="2.2" />
+      <path d="M3 9h4v12H3zM10 9h3.8v1.7C14.6 9.4 16 8.7 17.5 8.7c3.3 0 4.5 2.1 4.5 5.5V21h-4v-6.3c0-1.8-.5-2.6-1.9-2.6-1.5 0-2.1 1-2.1 2.8V21h-4z" />
+    </svg>
+  );
+}
+
 export const ICONS = {
   leaf: LeafIcon,
   handshake: HandshakeIcon,
@@ -113,5 +122,6 @@ export const ICONS = {
   instagram: InstagramIcon,
   facebook: FacebookIcon,
   youtube: YoutubeIcon,
+  linkedin: LinkedInIcon,
   whatsapp: WhatsAppIcon,
 } as const;
