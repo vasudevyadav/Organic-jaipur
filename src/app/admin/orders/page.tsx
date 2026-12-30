@@ -6,7 +6,7 @@ import type { OrderStatus } from "@prisma/client";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 
 type Props = {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 };
 
 function statusBadgeClass(status: OrderStatusValue): string {
@@ -33,19 +33,49 @@ function statusBadgeClass(status: OrderStatusValue): string {
 }
 
 export default async function AdminOrdersPage({ searchParams }: Props) {
-  const { status } = await searchParams;
+  const { status, page: rawPage } = await searchParams;
   const activeStatus =
     status && ORDER_STATUSES.includes(status as OrderStatusValue)
       ? (status as OrderStatusValue)
       : undefined;
 
-  const orders = await prisma.order.findMany({
-    where: activeStatus
-      ? { status: activeStatus as OrderStatus }
-      : { status: { not: "PAYMENT_PENDING" } },
-    orderBy: { createdAt: "desc" },
-    include: { items: true },
-  });
+  const pageSize = 50;
+  const requested = Number(rawPage);
+  const page = Number.isInteger(requested) && requested > 0 && requested * pageSize <= 2 ** 31 - 1
+    ? requested
+    : 1;
+  const pageUrl = (number: number) =>
+    `/admin/orders?page=${number}${activeStatus ? `&status=${activeStatus}` : ""}`;
+
+  let orders;
+  try {
+    orders = await prisma.order.findMany({
+      where: activeStatus
+        ? { status: activeStatus as OrderStatus }
+        : { status: { not: "PAYMENT_PENDING" } },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize + 1,
+      select: {
+        id: true,
+        orderNumber: true,
+        customerName: true,
+        total: true,
+        status: true,
+        createdAt: true,
+        _count: { select: { items: true } },
+      },
+    });
+  } catch (error) {
+    console.error("Failed to load /admin/orders", error);
+    return (
+      <div>
+        <AdminPageHeader eyebrow="Fulfillment" title="Orders" />
+        <p role="alert" className="mt-6">Orders are temporarily unavailable.</p>
+        <a className="mt-3 inline-block underline" href={pageUrl(page)}>Try again</a>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -100,11 +130,11 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
+            {orders.slice(0, pageSize).map((order) => (
               <tr key={order.id} className="border-b border-brand-50 last:border-0">
                 <td className="px-4 py-3 font-medium text-foreground/90">{order.orderNumber}</td>
                 <td className="px-4 py-3 text-foreground/70">{order.customerName}</td>
-                <td className="px-4 py-3 text-foreground/70">{order.items.length}</td>
+                <td className="px-4 py-3 text-foreground/70">{order._count.items}</td>
                 <td className="px-4 py-3 text-foreground/70">{formatPrice(order.total)}</td>
                 <td className="px-4 py-3">
                   <span
@@ -129,13 +159,20 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
             {orders.length === 0 && (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-foreground/50">
-                  No orders yet.
+                  {page > 1 ? "No orders on this page." : "No orders yet."}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      {(page > 1 || orders.length > pageSize) && (
+        <nav aria-label="Order pages" className="mt-4 flex items-center gap-4 text-sm">
+          {page > 1 && <Link className="underline" href={pageUrl(page - 1)}>Previous</Link>}
+          <span>Page {page}</span>
+          {orders.length > pageSize && <Link className="underline" href={pageUrl(page + 1)}>Next</Link>}
+        </nav>
+      )}
     </div>
   );
 }
