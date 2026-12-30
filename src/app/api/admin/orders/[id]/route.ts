@@ -72,3 +72,28 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const order = await prisma.order.update({ where: { id }, data: { status: body.status }, include: { items: true } });
   return NextResponse.json({ order });
 }
+
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const body = await request.json().catch(() => null);
+  if (typeof body?.orderNumber !== "string" || !body.orderNumber.trim()) {
+    return NextResponse.json({ error: "Confirm the order number." }, { status: 400 });
+  }
+
+  // Check eligibility in the delete itself in case payment or delivery changed.
+  const result = await prisma.order.deleteMany({
+    where: {
+      id,
+      orderNumber: body.orderNumber.trim(),
+      paymentMethod: "COD",
+      paymentStatus: "PENDING",
+      status: { notIn: ["DELIVERED", "REFUNDED"] },
+      razorpayPaymentId: null,
+      razorpayOrderId: null,
+    },
+  });
+  if (!result.count) {
+    return NextResponse.json({ error: "Order missing or no longer eligible." }, { status: 409 });
+  }
+  return new NextResponse(null, { status: 204 });
+}

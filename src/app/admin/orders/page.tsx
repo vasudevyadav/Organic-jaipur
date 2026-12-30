@@ -1,3 +1,4 @@
+import DeleteOrderButton from "@/components/admin/DeleteOrderButton";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatPrice, formatDate } from "@/lib/utils";
@@ -59,6 +60,10 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
       select: {
         id: true,
         orderNumber: true,
+        paymentMethod: true,
+        paymentStatus: true,
+        razorpayPaymentId: true,
+        razorpayOrderId: true,
         customerName: true,
         total: true,
         status: true,
@@ -146,13 +151,18 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-foreground/70">{formatDate(order.createdAt)}</td>
-                <td className="px-4 py-3 text-right">
+                <td className="whitespace-nowrap px-4 py-3 text-right">
                   <Link
                     href={`/admin/orders/${order.id}`}
                     className="text-sm font-medium text-brand-700 hover:text-brand-800"
                   >
                     View
                   </Link>
+                  {order.paymentMethod === "COD" && order.paymentStatus === "PENDING" &&
+                    order.status !== "DELIVERED" && order.status !== "REFUNDED" &&
+                    order.razorpayPaymentId === null && order.razorpayOrderId === null && (
+                      <DeleteOrderButton id={order.id} orderNumber={order.orderNumber} />
+                    )}
                 </td>
               </tr>
             ))}
