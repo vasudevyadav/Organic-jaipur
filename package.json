@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build --webpack",
+    "vercel-build": "prisma generate && tsx scripts/setup-new-database.ts && next build --webpack",
     "db:deploy": "prisma migrate deploy",
     "postinstall": "prisma generate",
     "start": "next start",
