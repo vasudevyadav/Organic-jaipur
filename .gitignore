@@ -55,3 +55,11 @@ next-env.d.ts
 *.ojbackup
 *.ojbackup.json
 /private-backups/
+
+# Cloudflare local runtime and private data
+/.wrangler/
+/.open-next/
+/.dev.vars*
+!/.dev.vars.example
+/prisma/cloudflare/*.db
+/prisma/cloudflare/*.db-*

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { after, NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, getD1 } from "@/lib/prisma";
 import { notifyAdminOfOrder } from "@/lib/admin-email";
 import { sendOrderConfirmationEmail } from "@/lib/customer-email";
 
@@ -22,6 +22,15 @@ export async function POST(request: NextRequest) {
   if (order.status === "MANUAL_APPROVAL_REQUIRED" || order.status === "REJECTED" || order.status === "CANCELLED") {
     return NextResponse.json({ error: "This order is not eligible for automatic confirmation." }, { status: 409 });
   }
+  const expected = createHmac("sha256", secret).update(`${order.razorpayOrderId}|${razorpayPaymentId}`).digest("hex");
+  const expectedBuffer = Buffer.from(expected, "utf8");
+  const receivedBuffer = Buffer.from(razorpaySignature, "utf8");
+  const valid = expectedBuffer.length === receivedBuffer.length && timingSafeEqual(expectedBuffer, receivedBuffer);
+
+  if (!valid) {
+    return NextResponse.json({ error: "Payment verification failed." }, { status: 400 });
+  }
+
   if (order.paymentStatus === "PAID") {
     if (order.razorpayPaymentId === razorpayPaymentId) {
       return NextResponse.json({ success: true, orderNumber });
@@ -29,14 +38,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "This order already has a verified payment." }, { status: 409 });
   }
 
-  const expected = createHmac("sha256", secret).update(`${order.razorpayOrderId}|${razorpayPaymentId}`).digest("hex");
-  const expectedBuffer = Buffer.from(expected, "utf8");
-  const receivedBuffer = Buffer.from(razorpaySignature, "utf8");
-  const valid = expectedBuffer.length === receivedBuffer.length && timingSafeEqual(expectedBuffer, receivedBuffer);
 
-  if (!valid) {
-    await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "FAILED" } });
-    return NextResponse.json({ error: "Payment verification failed." }, { status: 400 });
+  if (
+    order.status !== "PAYMENT_PENDING" ||
+    order.paymentStatus !== "PENDING"
+  ) {
+    return NextResponse.json(
+      { error: "This order requires manual payment review." },
+      { status: 409 }
+    );
   }
 
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -66,27 +76,64 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Payment has not been captured yet. Please do not retry; contact support." }, { status: 409 });
   }
 
-  const confirmedOrder = await prisma.$transaction(async (tx) => {
-    const updated = await tx.order.update({
-      where: { id: order.id },
-      data: { paymentStatus: "PAID", status: "CONFIRMED", razorpayPaymentId },
-      include: { items: true },
-    });
+  const db = getD1();
+  const now = new Date().toISOString().replace("Z", "+00:00");
 
-    if (updated.couponCode) {
-      const coupon = await tx.coupon.findUnique({ where: { code: updated.couponCode } });
-      if (coupon) {
-        const customerId = updated.userId ?? updated.customerEmail?.trim().toLowerCase() ?? updated.customerPhone.replace(/\D/g, "");
-        await tx.couponUsage.upsert({
-          where: { orderId: updated.id },
-          update: {},
-          create: { couponId: coupon.id, orderId: updated.id, customerId },
-        });
-      }
-    }
+  const statements = [
+    db.prepare(`
+      UPDATE "Order"
+      SET paymentStatus = 'PAID',
+          status = 'CONFIRMED',
+          razorpayPaymentId = ?,
+          updatedAt = ?
+      WHERE id = ?
+        AND paymentMethod = 'RAZORPAY'
+        AND paymentStatus = 'PENDING'
+        AND status = 'PAYMENT_PENDING'
+        AND razorpayOrderId = ?
+        AND razorpayPaymentId IS NULL
+        AND total = ?
+    `).bind(
+      razorpayPaymentId,
+      now,
+      order.id,
+      order.razorpayOrderId,
+      order.total
+    ),
+  ];
 
-    return updated;
+  let changed: number;
+
+  try {
+    const results = await db.batch(statements);
+    changed = results[0].meta.changes;
+  } catch (error) {
+    console.error("Payment confirmation batch failed", error);
+    return NextResponse.json(
+      { error: "Payment requires manual verification. Please do not pay again." },
+      { status: 503 }
+    );
+  }
+
+  const confirmedOrder = await prisma.order.findUnique({
+    where: { id: order.id },
+    include: { items: true },
   });
+
+  if (
+    !confirmedOrder ||
+    confirmedOrder.paymentStatus !== "PAID" ||
+    confirmedOrder.razorpayPaymentId !== razorpayPaymentId
+  ) {
+    return NextResponse.json(
+      { error: "Payment requires manual review. Please do not pay again." },
+      { status: 409 }
+    );
+  }
+
+  if (changed !== 1) {
+    return NextResponse.json({ success: true, orderNumber });
+  }
 
   after(async () => {
     await Promise.allSettled([

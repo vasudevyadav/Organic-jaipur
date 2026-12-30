@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { reportIssue } from "@/lib/report-issue";
 import { after, NextRequest, NextResponse } from "next/server";
 import type { Order, OrderItem } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, getD1 } from "@/lib/prisma";
+import { randomUUID } from "node:crypto";
 import { checkoutSchema } from "@/lib/validation";
 import { generateOrderNumber } from "@/lib/utils";
 import { calculateShipping } from "@/lib/shipping";
@@ -20,15 +22,30 @@ export async function POST(request: NextRequest) {
 
   const data = parsed.data;
 
+  const requestKey = request.headers.get("Idempotency-Key");
+
+  if (!requestKey || !/^[a-f0-9-]{36}$/i.test(requestKey)) {
+    return NextResponse.json(
+      { error: "Invalid checkout request. Refresh the page." },
+      { status: 400 }
+    );
+  }
+
+  const requestHash = createHash("sha256")
+    .update(JSON.stringify(data))
+    .digest("hex");
+
+
+
   let writeStarted = false;
   let order: Order & { items: OrderItem[] };
 
   try {
     const user = await getCurrentUser();
-    const customerId = user?.id ?? data.customerEmail?.trim().toLowerCase() ?? data.customerPhone.replace(/\D/g, "");
-    order = await prisma.$transaction(async (tx) => {
+    const customerId = user?.id ?? (data.customerEmail?.trim().toLowerCase() || data.customerPhone.replace(/\D/g, ""));
+    order = await (async () => {
       const productIds = [...new Set(data.items.map((item) => item.productId))];
-      const products = await tx.product.findMany({ where: { id: { in: productIds } } });
+      const products = await prisma.product.findMany({ where: { id: { in: productIds } } });
       const productMap = new Map(products.map((product) => [product.id, product]));
       if (products.length !== productIds.length) throw new CheckoutError("Some items in your cart are no longer available.");
 
@@ -43,7 +60,7 @@ export async function POST(request: NextRequest) {
 
       let coupon = null;
       if (data.couponCode) {
-        coupon = await tx.coupon.findUnique({ where: { code: data.couponCode.trim().toUpperCase() } });
+        coupon = await prisma.coupon.findUnique({ where: { code: data.couponCode.trim().toUpperCase() } });
         if (!coupon || !coupon.active) throw new CheckoutError("This coupon code is not valid.");
         if (coupon.expiresAt && coupon.expiresAt <= new Date()) throw new CheckoutError("This coupon has expired.");
         if (coupon.minOrderValue != null && subtotal < coupon.minOrderValue) throw new CheckoutError(`This coupon requires a minimum order of ₹${coupon.minOrderValue}.`);
@@ -54,9 +71,9 @@ export async function POST(request: NextRequest) {
             ? { customerEmail: data.customerEmail }
             : { customerPhone: data.customerPhone };
         const [totalUses, priorOrders] = await Promise.all([
-          tx.couponUsage.count({ where: { couponId: coupon.id } }),
+          prisma.couponUsage.count({ where: { couponId: coupon.id } }),
           coupon.firstOrderOnly
-            ? tx.order.count({ where: { ...customerOrderWhere, status: { not: "PAYMENT_PENDING" } } })
+            ? prisma.order.count({ where: { ...customerOrderWhere, status: { not: "PAYMENT_PENDING" } } })
             : Promise.resolve(0),
         ]);
         if (coupon.usageLimit != null && totalUses >= coupon.usageLimit) throw new CheckoutError("This coupon has reached its usage limit.");
@@ -71,30 +88,111 @@ export async function POST(request: NextRequest) {
       const approvalReason = pricing.requiresManualApproval
         ? `Calculated discount ₹${pricing.finalDiscount.toFixed(2)} exceeds the maximum allowed discount of ₹${MAX_ORDER_DISCOUNT.toFixed(2)}.` : null;
 
-      writeStarted = true;
-      const created = await tx.order.create({
-        data: {
-          orderNumber: generateOrderNumber(), userId: user?.id ?? null,
-          status: pricing.requiresManualApproval ? "MANUAL_APPROVAL_REQUIRED" : data.paymentMethod === "RAZORPAY" ? "PAYMENT_PENDING" : "PENDING",
-          paymentMethod: data.paymentMethod, subtotal, discount: pricing.finalDiscount, shippingFee, total,
-          couponCode: coupon?.code ?? null, approvalReason, customerName: data.customerName,
-          customerPhone: data.customerPhone, customerEmail: data.customerEmail || null,
-          addressLine1: data.addressLine1, addressLine2: data.addressLine2 || null, city: data.city,
-          state: data.state, pincode: data.pincode, notes: data.notes || null, items: { create: orderItems },
-        }, include: { items: true },
-      });
-      if (coupon && data.paymentMethod === "COD") {
-        await tx.couponUsage.create({ data: { couponId: coupon.id, orderId: created.id, customerId } });
+      const db = getD1();
+      const id = randomUUID();
+      const orderNumber = generateOrderNumber();
+      const now = new Date().toISOString().replace("Z", "+00:00");
+      const status = pricing.requiresManualApproval
+        ? "MANUAL_APPROVAL_REQUIRED"
+        : data.paymentMethod === "RAZORPAY"
+          ? "PAYMENT_PENDING"
+          : "PENDING";
+
+      const statements = [
+        db.prepare(`
+          INSERT INTO "Order" (
+            id, orderNumber, userId, status,
+            paymentMethod, paymentStatus,
+            subtotal, discount, shippingFee, total,
+            couponCode, approvalReason,
+            customerName, customerPhone, customerEmail,
+            addressLine1, addressLine2, city, state,
+            pincode, notes, createdAt, updatedAt
+          ) VALUES (
+            ?, ?, ?, ?, ?, 'PENDING',
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+            ?, ?, ?, ?
+          )
+        `).bind(
+          id, orderNumber, user?.id ?? null, status,
+          data.paymentMethod, subtotal, pricing.finalDiscount,
+          shippingFee, total, coupon?.code ?? null,
+          approvalReason, data.customerName,
+          data.customerPhone,
+          data.customerEmail?.trim().toLowerCase() || null,
+          data.addressLine1, data.addressLine2 || null,
+          data.city, data.state, data.pincode,
+          data.notes || null, now, now
+        ),
+      ];
+
+      for (const item of orderItems) {
+        const product = productMap.get(item.productId)!;
+
+        statements.push(
+          db.prepare(`
+            INSERT INTO "OrderItem" (
+              id, orderId, productId, productName,
+              unitPrice, unit, weight, quantity
+            ) VALUES (
+              ?,
+              CASE WHEN EXISTS (
+                SELECT 1 FROM "Product"
+                WHERE id = ? AND inStock = 1
+                  AND price = ? AND name = ?
+                  AND unit = ? AND weight = ?
+              ) THEN ? ELSE NULL END,
+              ?, ?, ?, ?, ?, ?
+            )
+          `).bind(
+            randomUUID(),
+            product.id, product.price, product.name,
+            product.unit, product.weight, id,
+            product.id,
+            item.productName, item.unitPrice,
+            item.unit, item.weight, item.quantity
+          )
+        );
       }
-      return created;
-    }, { isolationLevel: "Serializable" });
+
+      if (coupon) {
+        statements.push(
+          db.prepare(`
+            INSERT INTO "CouponUsage" (
+              id, couponId, orderId, customerId, createdAt
+            ) VALUES (?, ?, ?, ?, ?)
+          `).bind(
+            randomUUID(), coupon.id, id, customerId, now
+          )
+        );
+      }
+
+
+      statements.push(
+        db.prepare(
+          `INSERT INTO "CheckoutRequest"
+          (requestKey, requestHash, orderId)
+          VALUES (?, ?, ?)`
+        ).bind(requestKey, requestHash, id)
+      );
+
+      writeStarted = true;
+
+      await db.batch(statements);
+
+      return await prisma.order.findUniqueOrThrow({
+        where: { id },
+        include: { items: true },
+      });
+    })();
+
   } catch (error) {
     if (error instanceof CheckoutError) return NextResponse.json({ error: error.message }, { status: 400 });
     reportIssue("checkout");
     // Never offer a second submission if a write might have committed.
     if (!writeStarted) return NextResponse.json({ codOnly: true }, { status: 503 });
     console.error("Order creation failed", error);
-    return NextResponse.json({ error: "Could not create order. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "Order creation could not be confirmed. Please contact support before ordering again." }, { status: 500 });
   }
 
   if (order.status === "MANUAL_APPROVAL_REQUIRED") {
@@ -135,10 +233,8 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       reportIssue("payment");
       console.error("Payment initialization failed", error);
-      await prisma.order.delete({ where: { id: order.id } }).catch((cleanupError) => {
-        console.error("Failed to clean up uninitialized payment order", cleanupError);
-      });
-      return NextResponse.json({ order, error: "Could not start the secure payment. Please try again." }, { status: 502 });
+
+      return NextResponse.json({ order, error: "Payment initialization could not be confirmed. Please contact support before trying again." }, { status: 502 });
     }
   }
 

@@ -5,7 +5,10 @@ import { calculateOrderDiscount, money } from "@/lib/discounts";
 import { getCurrentUser } from "@/lib/auth-customer";
 import { z } from "zod";
 
-const schema = z.object({ code: z.string().min(1).max(40), items: z.array(checkoutItemSchema).min(1) });
+const schema = z.object({ code: z.string().min(1).max(40), items: z.array(checkoutItemSchema).min(1).max(50).refine(
+    (items) => new Set(items.map((item) => item.productId)).size === items.length,
+    { message: "Duplicate products are not allowed." }
+  ) });
 
 export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
@@ -21,8 +24,19 @@ export async function POST(request: NextRequest) {
   if (coupon.expiresAt && coupon.expiresAt <= new Date()) return NextResponse.json({ error: "This coupon has expired." }, { status: 400 });
   if (products.length !== new Set(items.map((item) => item.productId)).size) return NextResponse.json({ error: "Some cart items are unavailable." }, { status: 400 });
 
+  if (products.some((product) =>
+    !product.inStock ||
+    !Number.isFinite(product.price) ||
+    product.price <= 0
+  )) {
+    return NextResponse.json(
+      { error: "Some cart items are unavailable." },
+      { status: 400 }
+    );
+  }
+
   const productMap = new Map(products.map((product) => [product.id, product]));
-  const subtotal = money(items.reduce((sum, item) => sum + productMap.get(item.productId)!.price * item.quantity, 0));
+  const subtotal = money(items.reduce((sum, item) => sum + money(productMap.get(item.productId)!.price) * item.quantity, 0));
   if (coupon.minOrderValue != null && subtotal < coupon.minOrderValue) return NextResponse.json({ error: `This coupon requires a minimum order of ₹${coupon.minOrderValue}.` }, { status: 400 });
   if (!Number.isFinite(coupon.value) || coupon.value < 0 || (coupon.type === "PERCENT" && coupon.value > 100)) return NextResponse.json({ error: "This coupon has an invalid discount." }, { status: 400 });
 

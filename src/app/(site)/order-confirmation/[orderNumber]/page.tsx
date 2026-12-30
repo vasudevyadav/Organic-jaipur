@@ -2,6 +2,7 @@ import { reportIssue } from "@/lib/report-issue";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth-customer";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { BUSINESS, MANUAL_APPROVAL_CUSTOMER_MESSAGE } from "@/lib/constants";
 import OrderSuccessAnimation from "@/components/OrderSuccessAnimation";
@@ -35,6 +36,43 @@ export default async function OrderConfirmationPage({ params }: Props) {
   }
 
   if (!order) notFound();
+
+  const user = await getCurrentUser().catch(() => null);
+  const isOwner = Boolean(user && order.userId === user.id);
+
+  if (!isOwner) {
+    return (
+      <main className="min-h-[65vh] bg-[#fbf8ef] px-5 py-16">
+        <div className="mx-auto max-w-xl rounded-[2rem] border border-brand-100 bg-white p-8 text-center shadow-sm">
+          <h1 className="font-display text-3xl text-forest-900">
+            Your order reference
+          </h1>
+          <p className="my-5 font-mono font-bold">{orderNumber}</p>
+          <p className="text-sm text-forest-900/70">
+            Track your order using your order number and registered
+            mobile number to check its status and delivery details.
+          </p>
+          <Link href="/track-order"
+            className="mt-6 inline-block rounded-full bg-brand-600 px-6 py-3 font-bold text-white">
+            Track My Order
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (["PAYMENT_PENDING", "CANCELLED", "REJECTED", "REFUNDED"].includes(order.status)) {
+    return (
+      <main className="mx-auto max-w-xl px-5 py-16">
+        <h1 className="font-display text-3xl">Order status</h1>
+        <p className="my-4">Reference: {orderNumber}</p>
+        <p>Status: {order.status.replaceAll("_", " ")}</p>
+        <p className="my-4">Please check your order before paying again.</p>
+        <Link href="/track-order" className="underline">Track My Order</Link>
+      </main>
+    );
+  }
+
 
   const paidOnline = order.paymentMethod === "RAZORPAY" && order.paymentStatus === "PAID";
   const manualApproval = order.status === "MANUAL_APPROVAL_REQUIRED";

@@ -47,10 +47,11 @@ export function generateOrderNumber(): string {
     .toISOString()
     .slice(0, 10)
     .replace(/-/g, "");
-  let suffix = "";
-  for (let i = 0; i < 5; i++) {
-    suffix += ORDER_NUMBER_ALPHABET[Math.floor(Math.random() * ORDER_NUMBER_ALPHABET.length)];
-  }
+  const randomBytes = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const suffix = Array.from(
+    randomBytes,
+    (byte) => ORDER_NUMBER_ALPHABET[byte % ORDER_NUMBER_ALPHABET.length]
+  ).join("");
   return `OJ-${datePart}-${suffix}`;
 }
 

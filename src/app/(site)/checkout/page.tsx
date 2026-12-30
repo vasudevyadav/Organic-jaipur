@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth-customer";
 import CheckoutForm from "@/components/CheckoutForm";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Checkout",
   robots: { index: false, follow: false },

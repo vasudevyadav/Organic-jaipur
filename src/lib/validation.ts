@@ -4,7 +4,7 @@ import { z } from "zod";
 // dashes, +91/91 prefixes before checking so common paste formats still pass.
 export const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
 const indianMobile = (message = "Enter a valid 10-digit mobile number") =>
-  z.string().transform((value) => value.replace(/[\s-]/g, "").replace(/^(\+91|91)/, "")).pipe(z.string().regex(INDIAN_MOBILE_REGEX, message));
+  z.string().transform((value) => value.replace(/[\s-]/g, "").replace(/^(?:\+91|91)(?=[6-9]\d{9}$)/, "")).pipe(z.string().regex(INDIAN_MOBILE_REGEX, message));
 
 export const CATEGORY_VALUES = [
   "VEGETABLES",
@@ -78,7 +78,10 @@ export const checkoutItemSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  items: z.array(checkoutItemSchema).min(1),
+  items: z.array(checkoutItemSchema).min(1).max(50).refine(
+    (items) => new Set(items.map((item) => item.productId)).size === items.length,
+    { message: "Duplicate products are not allowed." }
+  ),
   customerName: z.string().min(2).max(120),
   customerPhone: indianMobile(),
   customerEmail: z.string().email().optional().or(z.literal("")),

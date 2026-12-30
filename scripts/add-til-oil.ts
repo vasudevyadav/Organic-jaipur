@@ -7,11 +7,14 @@ async function main() {
   await Promise.all(tilOilPacks.map(({ imageUrl }) => access(`public${imageUrl}`)));
   const prisma = new PrismaClient({ datasourceUrl: getDatabaseUrl() });
   try {
-    const result = await prisma.product.createMany({
-      data: tilOilPacks,
-      skipDuplicates: true,
-    });
-    console.log(`Added ${result.count} new Til Oil packs.`);
+    for (const product of tilOilPacks) {
+      await prisma.product.upsert({
+        where: { slug: product.slug },
+        update: {},
+        create: product,
+      });
+    }
+    console.log(`Checked ${tilOilPacks.length} Til Oil packs.`);
   } finally {
     await prisma.$disconnect();
   }

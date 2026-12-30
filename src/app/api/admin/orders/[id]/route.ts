@@ -9,19 +9,6 @@ export async function GET(_request: NextRequest, { params }: Params) {
   return order ? NextResponse.json({ order }) : NextResponse.json({ error: "Order not found" }, { status: 404 });
 }
 
-async function refundCapturedPayment(paymentId: string, amount: number) {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) throw new Error("Razorpay refund credentials are not configured.");
-  const response = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
-    method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ amount: Math.round(amount * 100), notes: { reason: "Manual approval rejected" } }),
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error(`Razorpay refund failed (${response.status}).`);
-}
-
 export async function PATCH(request: NextRequest, { params }: Params) {
   const { id } = await params;
   const body = await request.json().catch(() => null);
@@ -42,16 +29,14 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (existing.status !== "MANUAL_APPROVAL_REQUIRED") return NextResponse.json({ error: "Only held orders can be rejected." }, { status: 409 });
     const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
     if (!reason) return NextResponse.json({ error: "A rejection reason is required." }, { status: 400 });
-    if (existing.paymentStatus === "PAID") {
-      if (!existing.razorpayPaymentId) return NextResponse.json({ error: "Paid order has no payment ID; refund was not attempted." }, { status: 409 });
-      await prisma.order.update({ where: { id }, data: { status: "REJECTED", paymentStatus: "REFUND_PENDING", rejectionReason: reason } });
-      try {
-        await refundCapturedPayment(existing.razorpayPaymentId, existing.total);
-      } catch (error) {
-        return NextResponse.json({ error: error instanceof Error ? error.message : "Refund failed." }, { status: 502 });
-      }
-      const order = await prisma.order.update({ where: { id }, data: { status: "REFUNDED", paymentStatus: "REFUNDED" }, include: { items: true } });
-      return NextResponse.json({ order });
+    if (
+      existing.paymentStatus !== "PENDING" ||
+      existing.razorpayPaymentId ||
+      existing.razorpayOrderId
+    ) {
+      return NextResponse.json({
+        error: "Payment reconciliation is required before rejection or refund."
+      }, { status: 409 });
     }
     const order = await prisma.order.update({ where: { id }, data: { status: "REJECTED", rejectionReason: reason }, include: { items: true } });
     return NextResponse.json({ order });
@@ -69,7 +54,61 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       { status: 409 },
     );
   }
-  const order = await prisma.order.update({ where: { id }, data: { status: body.status }, include: { items: true } });
+  const transitions: Record<string, string[]> = {
+    PENDING: ["CONFIRMED", "CANCELLED"],
+    PAYMENT_PENDING: [],
+    CONFIRMED: ["PACKED", "CANCELLED"],
+    PACKED: ["OUT_FOR_DELIVERY"],
+    OUT_FOR_DELIVERY: ["DELIVERED"],
+    DELIVERED: [],
+    CANCELLED: [],
+    REJECTED: [],
+    REFUNDED: [],
+  };
+
+  if (body.status === existing.status) {
+    const order = await prisma.order.findUnique({
+      where: { id }, include: { items: true }
+    });
+    return NextResponse.json({ order });
+  }
+
+  if (!(transitions[existing.status] || []).includes(body.status)) {
+    return NextResponse.json({
+      error: "Invalid order status transition."
+    }, { status: 409 });
+  }
+
+  if (
+    body.status === "CANCELLED" &&
+    (existing.paymentStatus !== "PENDING" ||
+     existing.razorpayOrderId ||
+     existing.razorpayPaymentId)
+  ) {
+    return NextResponse.json({
+      error: "Payment reconciliation required before cancellation."
+    }, { status: 409 });
+  }
+
+  const result = await prisma.order.updateMany({
+    where: {
+      id,
+      status: existing.status,
+      paymentStatus: existing.paymentStatus,
+      updatedAt: existing.updatedAt,
+    },
+    data: { status: body.status },
+  });
+
+  if (result.count !== 1) {
+    return NextResponse.json({
+      error: "Order changed. Refresh and try again."
+    }, { status: 409 });
+  }
+
+  const order = await prisma.order.findUnique({
+    where: { id }, include: { items: true }
+  });
   return NextResponse.json({ order });
 }
 
@@ -87,7 +126,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       orderNumber: body.orderNumber.trim(),
       paymentMethod: "COD",
       paymentStatus: "PENDING",
-      status: { notIn: ["DELIVERED", "REFUNDED"] },
+      status: { in: ["CANCELLED", "REJECTED"] },
+      couponCode: null,
       razorpayPaymentId: null,
       razorpayOrderId: null,
     },

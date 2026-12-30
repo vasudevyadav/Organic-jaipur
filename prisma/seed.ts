@@ -268,7 +268,13 @@ async function main() {
     });
   }
 
-  await prisma.product.createMany({ data: tilOilPacks, skipDuplicates: true });
+  for (const product of tilOilPacks) {
+    await prisma.product.upsert({
+      where: { slug: product.slug },
+      update: {},
+      create: product,
+    });
+  }
 
   await prisma.coupon.upsert({
     where: { code: "FESTIVAL10" },

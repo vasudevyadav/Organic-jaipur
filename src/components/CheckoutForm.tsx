@@ -4,7 +4,7 @@ import WhatsAppCart from "@/components/WhatsAppCart";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useRef,  useEffect, useState, type FormEvent } from "react";
 import type { Address } from "@prisma/client";
 import { useCart } from "@/lib/cart";
 import { useHydrated } from "@/lib/useHydrated";
@@ -40,9 +40,10 @@ declare global {
 type CheckoutFormProps = {
   user: { name: string; email: string; phone: string | null } | null;
   addresses: Address[];
+  codOnly?: boolean;
 };
 
-export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
+export default function CheckoutForm({ user, addresses, codOnly = false }: CheckoutFormProps) {
   const router = useRouter();
   const { items, subtotal, itemCount, totalWeight, clearCart, removeItem, updateQuantity } = useCart();
   const hydrated = useHydrated();
@@ -52,10 +53,16 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
   const [couponError, setCouponError] = useState("");
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [discount, setDiscount] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState<"RAZORPAY" | "COD">("RAZORPAY");
+  const [paymentMethod, setPaymentMethod] = useState<"RAZORPAY" | "COD">(
+    codOnly ? "COD" : "RAZORPAY"
+  );
   const [submitting, setSubmitting] = useState(false);
+  const submissionLock = useRef(false);
+  const checkoutRequestKey = useRef<string | null>(null);
+
   const [checkFirst, setCheckFirst] = useState(false);
   const [orderCompleted, setOrderCompleted] = useState(false);
+  const [emergencyReference, setEmergencyReference] = useState("");
   const [error, setError] = useState("");
 
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
@@ -75,6 +82,10 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (codOnly) {
+      window.sessionStorage.removeItem("oj_coupon");
+      return;
+    }
     const code = window.sessionStorage.getItem("oj_coupon");
     if (!code) return;
 
@@ -83,10 +94,10 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
       setCouponInput(code);
     }, 0);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [codOnly]);
 
   useEffect(() => {
-    if (!couponCode || subtotal <= 0) return;
+    if (codOnly || !couponCode || subtotal <= 0) return;
 
     const controller = new AbortController();
     fetch("/api/coupons/validate", {
@@ -118,7 +129,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
       });
 
     return () => controller.abort();
-  }, [couponCode, items, subtotal]);
+  }, [couponCode, items, subtotal, codOnly]);
 
   function selectAddress(address: Address | null) {
     if (!address) {
@@ -139,15 +150,16 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
 
   const shipping = calculateShipping({ city: form.city, state: form.state, orderValue: subtotal, totalWeight });
   const shippingFee = shipping.shippingCharge;
-  const effectivePaymentMethod = paymentMethod;
+  const effectivePaymentMethod = codOnly ? "COD" : paymentMethod;
   const onlineDiscountPercent = seasonalOnlineDiscountPercent();
   const onlinePaymentDiscount =
     effectivePaymentMethod === "RAZORPAY" && (!couponCode || couponOffer?.canStack)
       ? seasonalOnlineDiscount(subtotal - discount)
       : 0;
-  const total = Math.max(subtotal - discount - onlinePaymentDiscount + shippingFee, 0);
+  const total = Math.max(subtotal - (codOnly ? 0 : discount) - onlinePaymentDiscount + shippingFee, 0);
 
   async function applyCoupon() {
+    if (codOnly) return;
     const code = couponInput.trim();
     if (!code) {
       setCouponError("Enter a coupon code.");
@@ -212,18 +224,66 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (submitting || checkFirst) return;
+    if (submissionLock.current || submitting || checkFirst) return;
     if (!/^[6-9]\d{9}$/.test(form.customerPhone)) {
       setError("Enter a valid 10-digit mobile number.");
       return;
     }
+    if (sessionStorage.getItem("oj_pending_checkout")) {
+      setCheckFirst(true);
+      setError("A previous checkout may still be pending. Please check your order before submitting again.");
+      return;
+    }
+
+    checkoutRequestKey.current ??= crypto.randomUUID();
+    sessionStorage.setItem("oj_pending_checkout", checkoutRequestKey.current);
+    submissionLock.current = true;
     setSubmitting(true);
     setError("");
+
+    if (codOnly) {
+      const emergencyResponse = await fetch("/api/orders/cod-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          items: items.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+          })),
+          ...form,
+          paymentMethod: "COD",
+          expectedTotal: total,
+        }),
+      }).catch(() => null);
+
+      const emergencyData = await emergencyResponse?.json().catch(() => null);
+
+      if (emergencyResponse?.status === 202 && emergencyData?.reference) {
+        setEmergencyReference(emergencyData.reference);
+        sessionStorage.removeItem("oj_pending_checkout");
+        setOrderCompleted(true);
+        submissionLock.current = false;
+    setSubmitting(false);
+        clearCart();
+        return;
+      }
+
+      submissionLock.current = false;
+    setSubmitting(false);
+      if (!emergencyResponse || emergencyResponse.status >= 500 || emergencyResponse.ok) setCheckFirst(true);
+      setError(
+        emergencyData?.restored
+          ? "Database service has recovered. Please refresh checkout before placing your order."
+          : emergencyData?.error ?? "We could not confirm your COD request. Please check with us on WhatsApp before submitting again."
+      );
+      return;
+    }
 
     const res = await fetch("/api/orders", {
       signal: AbortSignal.timeout(20000),
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Idempotency-Key": checkoutRequestKey.current!,  "Content-Type": "application/json" },
       body: JSON.stringify({
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
         ...form,
@@ -234,19 +294,29 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
 
     const data = await res?.json().catch(() => null);
     if (res && res.status >= 400 && res.status < 500) {
-      setSubmitting(false);
+      if (res.status === 400 || res.status === 422) {
+        sessionStorage.removeItem("oj_pending_checkout");
+        checkoutRequestKey.current = null;
+      } else {
+        setCheckFirst(true);
+      }
+
+      submissionLock.current = false;
+    setSubmitting(false);
       setError(typeof data?.error === "string" ? data.error : "Please check your order details.");
       return;
     }
     if (!res?.ok || !data?.order?.orderNumber) {
-      setSubmitting(false);
+      submissionLock.current = false;
+    setSubmitting(false);
       setCheckFirst(true);
       setError("We couldn’t confirm your order. Your cart is saved. Check with us on WhatsApp before placing another order.");
       return;
     }
 
     if (data.requiresManualApproval) {
-      setOrderCompleted(true);
+      sessionStorage.removeItem("oj_pending_checkout");
+        setOrderCompleted(true);
       sessionStorage.removeItem("oj_coupon");
       clearCart();
       router.push(`/order-confirmation/${data.order.orderNumber}?manualApproval=1`);
@@ -254,7 +324,8 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
     }
 
     if (effectivePaymentMethod === "COD") {
-      setOrderCompleted(true);
+      sessionStorage.removeItem("oj_pending_checkout");
+        setOrderCompleted(true);
       sessionStorage.removeItem("oj_coupon");
       clearCart();
       router.push(`/order-confirmation/${data.order.orderNumber}`);
@@ -263,7 +334,8 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
 
     const checkoutLoaded = await loadRazorpayCheckout().catch(() => false);
     if (!checkoutLoaded || !window.Razorpay || !data.payment) {
-      setSubmitting(false);
+      submissionLock.current = false;
+    setSubmitting(false);
       setCheckFirst(true);
       setError("Secure payment window could not load. Please contact us before paying.");
       return;
@@ -298,35 +370,64 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
           const verification = await verifyResponse.json().catch(() => null);
           if (!verifyResponse.ok || verification?.success !== true || verification.orderNumber !== data.order.orderNumber) {
             setCheckFirst(true);
-            setSubmitting(false);
+            submissionLock.current = false;
+    setSubmitting(false);
             setError(typeof verification?.error === "string" ? verification.error : "Payment could not be verified. Please contact support.");
             return;
           }
 
           sessionStorage.removeItem("oj_coupon");
-          setOrderCompleted(true);
+          sessionStorage.removeItem("oj_pending_checkout");
+        setOrderCompleted(true);
           clearCart();
           router.push(`/order-confirmation/${data.order.orderNumber}`);
         } catch {
-          setSubmitting(false);
+          submissionLock.current = false;
+    setSubmitting(false);
           setCheckFirst(true);
           setError("Payment verification was interrupted. Please contact support before trying again.");
         }
       },
       modal: {
         ondismiss: () => {
-          setSubmitting(false);
-          setError("Payment was cancelled. Your cart is still saved and you can try again.");
+          submissionLock.current = false;
+    setSubmitting(false);
+          setCheckFirst(true);
+          setError("Payment window closed. Please check your existing order before paying again.");
         },
       },
     };
     try {
       new window.Razorpay(options).open();
     } catch {
-      setSubmitting(false);
+      submissionLock.current = false;
+    setSubmitting(false);
       setCheckFirst(true);
       setError("Payment could not open. Check your order with us before trying again.");
     }
+  }
+
+  if (emergencyReference) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-20 text-center">
+        <h1 className="font-display text-3xl font-semibold text-forest-900">
+          COD request received
+        </h1>
+        <p className="mt-4 text-sm leading-7 text-forest-900/70">
+          Your request has been submitted for manual review. No payment has been taken.
+          Our team will verify stock, delivery and final price before confirming your order.
+        </p>
+        <p className="mt-5 rounded-xl bg-honey-400/15 p-4 font-bold text-forest-900">
+          Reference: {emergencyReference}
+        </p>
+        <p className="mt-4 text-xs text-forest-900/60">
+          This is a pending request, not a confirmed order.
+        </p>
+        <Link href="/products" className="mt-8 inline-block rounded-full bg-forest-900 px-7 py-3 text-sm font-semibold text-white">
+          Continue shopping
+        </Link>
+      </main>
+    );
   }
 
   if (hydrated && itemCount === 0 && !orderCompleted) {
@@ -437,18 +538,20 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
           <section className="rounded-[1.6rem] border border-forest-900/8 bg-white p-6 shadow-[0_8px_30px_rgba(15,40,28,.05)] sm:p-7">
             <div className="flex items-center gap-4"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest-900 text-xs font-bold text-honey-400">{addresses.length > 0 ? "03" : "02"}</span><div><h2 className="font-display text-xl text-forest-900">Payment</h2><p className="text-xs text-forest-900/45">Simple and secure payment</p></div></div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <PaymentOption
+              {!codOnly && <PaymentOption
                 selected={effectivePaymentMethod === "RAZORPAY"}
                 title="Pay Online"
                 description="UPI, cards, netbanking & wallets"
                 icon="₹"
                 badge={onlineDiscountPercent > 0 && (!couponCode || couponOffer?.canStack) ? `SAVE ${onlineDiscountPercent}% UP TO ₹${SEASONAL_OFFER_MAX_DISCOUNT}` : undefined}
                 onClick={() => setPaymentMethod("RAZORPAY")}
-              />
+              />}
               <PaymentOption
                 selected={effectivePaymentMethod === "COD"}
                 title="Cash on Delivery"
-                description="Available across India — pay on delivery"
+                description={codOnly
+                  ? "Temporary emergency mode — request requires manual confirmation"
+                  : "Available across India — pay on delivery"}
                 icon="⌂"
                 onClick={() => setPaymentMethod("COD")}
               />
@@ -484,7 +587,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
               </div>
             ))}
           </div>
-          <div className="mt-6 border-t border-forest-900/10 pt-5">
+          {!codOnly && <div className="mt-6 border-t border-forest-900/10 pt-5">
             <label htmlFor="checkout-coupon" className="text-[10px] font-bold uppercase tracking-[.12em] text-forest-900/50">Coupon code</label>
             {couponCode ? (
               <div className="mt-2 flex items-center justify-between rounded-xl border border-brand-300 bg-brand-50 px-4 py-3">
@@ -508,13 +611,17 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
               </div>
             )}
             {couponError && <p className="mt-2 text-xs text-terracotta-600">{couponError}</p>}
-          </div>
+          </div>}
+          {codOnly && <p className="mt-5 rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+            Emergency checkout: coupons and online payments are temporarily unavailable.
+            Final stock and price require manual confirmation.
+          </p>}
           <div className="mt-5 space-y-3 border-t border-forest-900/10 pt-5 text-sm">
             <div className="flex justify-between text-foreground/70">
               <span>Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
-            {discount > 0 && (
+            {!codOnly && discount > 0 && (
               <div className="flex justify-between text-brand-700">
                 <span>
                   Discount ({couponCode}{couponOffer?.type === "PERCENT" ? ` · ${couponOffer.value}%` : ""})

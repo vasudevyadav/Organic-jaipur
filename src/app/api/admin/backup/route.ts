@@ -1,7 +1,7 @@
 import { reportIssue } from "@/lib/report-issue";
 import { NextRequest } from "next/server";
 import { SESSION_COOKIE, isValidAdminToken } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getD1 } from "@/lib/prisma";
 
 export async function POST(request: NextRequest) {
   const headers = { "Cache-Control": "private, no-store" };
@@ -14,20 +14,29 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const [products, customers, addresses, orders, orderItems, reviews, coupons, couponUsage, messages] =
-      await prisma.$transaction([
-        prisma.product.findMany(),
-        prisma.user.findMany({ select: {
-          id: true, name: true, phone: true, email: true, createdAt: true, updatedAt: true,
-        } }),
-        prisma.address.findMany(),
-        prisma.order.findMany(),
-        prisma.orderItem.findMany(),
-        prisma.review.findMany(),
-        prisma.coupon.findMany(),
-        prisma.couponUsage.findMany(),
-        prisma.contactSubmission.findMany(),
-      ], { isolationLevel: "RepeatableRead" });
+    const db = getD1();
+
+    const queries = [
+      'SELECT * FROM "Product"',
+      'SELECT id, name, phone, email, createdAt, updatedAt FROM "User"',
+      'SELECT * FROM "Address"',
+      'SELECT * FROM "Order"',
+      'SELECT * FROM "OrderItem"',
+      'SELECT * FROM "Review"',
+      'SELECT * FROM "Coupon"',
+      'SELECT * FROM "CouponUsage"',
+      'SELECT * FROM "ContactSubmission"',
+    ];
+
+    const results = await db.batch(
+      queries.map(query => db.prepare(query))
+    );
+
+    const [
+      products, customers, addresses, orders,
+      orderItems, reviews, coupons, couponUsage,
+      messages
+    ] = results.map(result => result.results);
 
     return Response.json({
       version: 1, exportedAt: new Date(), products, customers, addresses, orders,
