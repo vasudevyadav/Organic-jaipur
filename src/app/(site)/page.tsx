@@ -299,7 +299,7 @@ export default async function HomePage() {
   ].filter((product): product is NonNullable<typeof product> => Boolean(product));
   const shelfExtras = allProducts
     .filter((p) => !bestSellerIds.has(p.id))
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 8);
 
   const gheeProducts = pickByVariety(gheeCandidates, 4);
