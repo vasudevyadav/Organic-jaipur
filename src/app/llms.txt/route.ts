@@ -15,7 +15,7 @@ import {
 import { PANTRY_FAQS, PANTRY_USES } from "@/lib/pantry-faqs";
 import { SEASONAL_OFFER_DETAILS, SEASONAL_OFFER_PATH, SEASONAL_OFFER_TITLE } from "@/lib/seasonal-offer";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 type PublicProduct = {
   slug: string;
