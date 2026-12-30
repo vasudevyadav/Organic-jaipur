@@ -1,5 +1,6 @@
 "use client";
 
+import WhatsAppCart from "@/components/WhatsAppCart";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -182,6 +183,7 @@ export default function CartPage() {
             >
               Continue to Secure Checkout
             </button>
+            <WhatsAppCart items={items} />
             <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[9px] font-bold uppercase tracking-wide text-forest-900/40"><span>Secure pay</span><span>Pure products</span><span>Real support</span></div>
             </div>
           </aside>

@@ -1,0 +1,7 @@
+.local-recovery-*/
+private-backups/
+*.ojbackup
+*.ojbackup.json
+prisma/*.db
+prisma/*.db-journal
+.env*

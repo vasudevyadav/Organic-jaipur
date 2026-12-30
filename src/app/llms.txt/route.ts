@@ -1,5 +1,5 @@
+import { getCatalog } from "@/lib/public-catalog";
 import { SHIPPING_POLICY_SUMMARY } from "@/lib/shipping";
-import { prisma } from "@/lib/prisma";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { MAKING_PROCESSES } from "@/lib/making-process";
 import {
@@ -9,7 +9,6 @@ import {
   SITE_NAME,
   SITE_URL,
   SOCIAL_LINKS,
-  STOREFRONT_CATEGORY_VALUES,
   categoryLabel,
 } from "@/lib/constants";
 import { PANTRY_FAQS, PANTRY_USES } from "@/lib/pantry-faqs";
@@ -104,25 +103,10 @@ Use the canonical URLs on ${SITE_URL}. Product availability, prices, delivery ti
 }
 
 export async function GET() {
-  let products: PublicProduct[] = [];
-  try {
-    products = await prisma.product.findMany({
-      where: {
-        category: { in: STOREFRONT_CATEGORY_VALUES },
-        inStock: true,
-      },
-      select: {
-        slug: true,
-        name: true,
-        unit: true,
-        description: true,
-        category: true,
-      },
-      orderBy: [{ category: "asc" }, { name: "asc" }, { price: "asc" }],
-    });
-  } catch (error) {
-    console.error("Could not load product URLs for llms.txt", error);
-  }
+  const { products: catalog } = await getCatalog();
+  const products = catalog.filter(p => p.inStock).sort((a,b) =>
+    a.category.localeCompare(b.category) || a.name.localeCompare(b.name) || a.price - b.price
+  );
 
   return new Response(buildContent(products), {
     headers: {

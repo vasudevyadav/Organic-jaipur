@@ -1,8 +1,6 @@
-import { connection } from "next/server";
-import { unstable_cache } from "next/cache";
+import { getCatalog } from "@/lib/public-catalog";
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/prisma";
-import { SITE_URL, STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
+import { SITE_URL } from "@/lib/constants";
 import { MAKING_PROCESSES } from "@/lib/making-process";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { JAIPUR_LOCALITIES } from "@/lib/jaipur-localities";
@@ -34,27 +32,8 @@ const STATIC_ROUTES: Array<{
   { path: "/return-refund-policy", priority: 0.3, changeFrequency: "yearly" },
 ];
 
-const getSitemapProducts = unstable_cache(
-  async () => prisma.product.findMany({
-    // Temporarily unavailable products still have useful, indexable pages.
-    where: { category: { in: STOREFRONT_CATEGORY_VALUES } },
-    select: { slug: true, updatedAt: true, imageUrl: true },
-  }),
-  ["sitemap-products"],
-  { revalidate: 3600 },
-);
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await connection();
-  let products: Array<{ slug: string; updatedAt: Date; imageUrl: string }> = [];
-
-  try {
-    products = await getSitemapProducts();
-  } catch (error) {
-    // Keep all static, Jaipur and Rajasthan URLs discoverable even during a
-    // temporary database outage. Product URLs return on the next regeneration.
-    console.error("Could not load product URLs for sitemap", error);
-  }
+  const { products } = await getCatalog();
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${SITE_URL}${route.path}`,

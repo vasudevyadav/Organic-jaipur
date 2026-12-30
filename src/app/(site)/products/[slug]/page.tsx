@@ -1,8 +1,9 @@
+import { getCatalog, getPublicReviews } from "@/lib/public-catalog";
+import CatalogNotice from "@/components/CatalogNotice";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
 import { formatPrice, safeImageUrl, whatsappOrderLink, productDisplayName } from "@/lib/utils";
 import {
   categoryLabel,
@@ -29,7 +30,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({ where: { slug } });
+  const product = (await getCatalog()).products.find(p => p.slug === slug);
   if (!product) return { title: "Product Not Found" };
 
   const category = categoryLabel(product.category);
@@ -67,7 +68,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({ where: { slug } });
+  const { products, stale } = await getCatalog();
+  const product = products.find(p => p.slug === slug);
 
   if (
     !product ||
@@ -79,31 +81,18 @@ export default async function ProductDetailPage({ params }: Props) {
   }
 
   const productFamily = product.name.split(",")[0].trim();
-  const [relatedProducts, familyProducts, reviewStats] = await Promise.all([
-    prisma.product.findMany({
-      where: { category: product.category, NOT: { id: product.id } },
-      take: 3,
-    }),
-    prisma.product.findMany({
-      where: {
-        category: product.category,
-        OR: [{ name: productFamily }, { name: { startsWith: `${productFamily},` } }],
-      },
-      orderBy: [{ price: "asc" }, { slug: "asc" }],
-    }),
-    prisma.review.aggregate({
-      where: { productId: product.id, verifiedPurchase: true },
-      _avg: { rating: true },
-      _count: true,
-    }),
-  ]);
-
-  const averageRating = reviewStats._avg.rating ?? 0;
+  const categoryProducts = products.filter(p => p.category === product.category);
+  const relatedProducts = categoryProducts.filter(p => p.id !== product.id).slice(0, 3);
+  const familyProducts = categoryProducts.filter(p =>
+    p.name === productFamily || p.name.startsWith(productFamily + ",")
+  ).sort((a,b) => a.price - b.price || a.slug.localeCompare(b.slug));
+  const { average: averageRating, count: reviewCount } = stale
+    ? { average: 0, count: 0 }
+    : await getPublicReviews(product.id);
   const productDescription = product.description.replace(
     /\bfarm in Jaipur(?:, Rajasthan)?\b/gi,
     "farm in Pachewar, Tonk, Rajasthan",
   );
-  const reviewCount = reviewStats._count;
   const seo = productSeo(product.name, product.unit);
   const productFaqs = [...seo.faqs, ...(FAQS_BY_CATEGORY[product.category] ?? []).slice(0, 2)];
   const availableSizes = familyProducts;
@@ -116,6 +105,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <main className="overflow-x-clip bg-[#fbf8ef] pb-36 sm:pb-0">
+      <CatalogNotice stale={stale} />
       <ProductJsonLd
         product={{ ...product, description: productDescription }}
         variants={availableSizes}

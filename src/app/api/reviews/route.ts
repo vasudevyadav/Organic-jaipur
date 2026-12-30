@@ -1,3 +1,5 @@
+import { revalidateTag } from "next/cache";
+import { getCatalog, getPublicReviews } from "@/lib/public-catalog";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { reviewSchema } from "@/lib/validation";
@@ -9,15 +11,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "productId is required" }, { status: 400 });
   }
 
-  const reviews = await prisma.review.findMany({
-    where: { productId, verifiedPurchase: true },
-    orderBy: { createdAt: "desc" },
-  });
-
-  const count = reviews.length;
-  const average = count > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / count : 0;
-
-  return NextResponse.json({ reviews, average, count });
+  const { products } = await getCatalog();
+  if (!products.some(p => p.id === productId)) {
+    return NextResponse.json({ reviews: [], average: 0, count: 0 });
+  }
+  return NextResponse.json(await getPublicReviews(productId));
 }
 
 export async function POST(request: NextRequest) {
@@ -78,5 +76,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  revalidateTag("public-reviews", "max");
   return NextResponse.json({ review }, { status: 201 });
 }

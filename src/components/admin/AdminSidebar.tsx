@@ -21,6 +21,7 @@ const NAV_ITEMS = [
   { href: "/admin/coupons", label: "Coupons", icon: TagIcon, exact: false },
   { href: "/admin/reviews", label: "Reviews", icon: StarIconAdmin, exact: false },
   { href: "/admin/messages", label: "Messages", icon: MailIcon, exact: false },
+  { href: "/admin/backup", label: "Backup", icon: BoxIcon, exact: false },
 ] as const;
 
 function isActive(pathname: string, href: string, exact?: boolean): boolean {

@@ -1,19 +1,9 @@
-import { connection } from "next/server";
-import { unstable_cache } from "next/cache";
+import { getCatalog } from "@/lib/public-catalog";
+import CatalogNotice from "@/components/CatalogNotice";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import type { CategoryValue } from "@/lib/constants";
-import { prisma } from "@/lib/prisma";
 import { whatsappOrderLink } from "@/lib/utils";
-
-const getGuideProducts = unstable_cache(
-  async (category: CategoryValue) => prisma.product.findMany({
-    where: { category },
-    orderBy: [{ inStock: "desc" }, { featured: "desc" }, { slug: "asc" }],
-  }),
-  ["guide-products"],
-  { revalidate: 300 },
-);
 
 export default async function JaipurProductGuide({
   title, description, category, processHref,
@@ -23,14 +13,14 @@ export default async function JaipurProductGuide({
   category: CategoryValue;
   processHref: string;
 }) {
-  await connection();
-  const products = await getGuideProducts(category).catch((error) => {
-    console.error("Could not load guide products", error);
-    return [];
-  });
+  const { products: catalog, stale } = await getCatalog();
+  const products = catalog.filter(p => p.category === category).sort((a,b) =>
+    Number(b.inStock) - Number(a.inStock) || Number(b.featured) - Number(a.featured) || a.slug.localeCompare(b.slug)
+  );
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-12 text-forest-900">
+      <CatalogNotice stale={stale} />
       <h1 className="font-display text-4xl sm:text-5xl">{title}</h1>
       <p className="mt-4 max-w-3xl leading-7">{description}</p>
       <div className="mt-5 flex flex-wrap gap-4">

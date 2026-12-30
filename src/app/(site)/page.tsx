@@ -1,11 +1,9 @@
-import { connection } from "next/server";
-import { unstable_cache } from "next/cache";
+import { getCatalog } from "@/lib/public-catalog";
+import CatalogNotice from "@/components/CatalogNotice";
 import { pageMetadata } from "@/lib/metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { Category as CategoryType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import AnimatedSection from "@/components/AnimatedSection";
 import FaqAccordion from "@/components/FaqAccordion";
 import FaqJsonLd from "@/components/FaqJsonLd";
@@ -56,13 +54,6 @@ export const metadata: Metadata = pageMetadata({
     "Organic Jaipur 5% New Year offer",
   ],
 });
-
-const SHOP_CATEGORIES: CategoryType[] = [
-  "GHEE",
-  "MUSTARD_OIL",
-  "HONEY",
-  "PICKLES",
-];
 
 const heroSlides: HeroSlide[] = [
   {
@@ -266,21 +257,11 @@ function pickDiverseByCategory<T extends { category: string }>(
   return [...picked, ...leftovers].slice(0, take);
 }
 
-const getHomeProducts = unstable_cache(
-  async () => prisma.product.findMany({
-    where: { category: { in: SHOP_CATEGORIES } },
-    orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
-  }),
-  ["home-products"],
-  { revalidate: 300 },
-);
-
 export default async function HomePage() {
-  await connection();
-  const allProducts = await getHomeProducts().catch((error) => {
-    console.error("Could not load home products", error);
-    return [];
-  });
+  const { products, stale } = await getCatalog();
+  const allProducts = [...products].sort((a, b) =>
+    Number(b.featured) - Number(a.featured) || a.createdAt.getTime() - b.createdAt.getTime()
+  );
   const bestSellerCandidates = allProducts;
   const bestSellers = pickDiverseByCategory(bestSellerCandidates, 5);
   const bestSellerIds = new Set(bestSellers.map((p) => p.id));
@@ -327,6 +308,7 @@ export default async function HomePage() {
 
   return (
     <main className="overflow-hidden">
+      <CatalogNotice stale={stale} />
       {!allProducts.length && (
         <p role="status" className="bg-cream p-4 text-center">
           Products are temporarily unavailable. Please check back shortly.

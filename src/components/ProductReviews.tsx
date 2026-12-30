@@ -9,6 +9,7 @@ import ReviewForm from "@/components/ReviewForm";
 export default function ProductReviews({ productId }: { productId: string }) {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [average, setAverage] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
@@ -16,9 +17,11 @@ export default function ProductReviews({ productId }: { productId: string }) {
     fetch(`/api/reviews?productId=${productId}`)
       .then((res) => res.json())
       .then((data) => {
+        setUnavailable(Boolean(data.unavailable));
         setReviews(data.reviews ?? []);
         setAverage(data.average ?? 0);
       })
+      .catch(() => setUnavailable(true))
       .finally(() => setLoading(false));
   }, [productId]);
 
@@ -56,7 +59,8 @@ export default function ProductReviews({ productId }: { productId: string }) {
 
       <div className="mt-6 space-y-4">
         {loading && <p className="text-sm text-foreground/50">Loading reviews...</p>}
-        {!loading && reviews.length === 0 && (
+        {unavailable && <p>Reviews are temporarily unavailable.</p>}
+        {!loading && !unavailable && reviews.length === 0 && (
           <p className="text-sm text-foreground/50">Be the first to review this product.</p>
         )}
         {reviews.map((review) => (

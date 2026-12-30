@@ -90,7 +90,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     fetch(`/api/products?ids=${encodeURIComponent(ids)}&slugs=${encodeURIComponent(slugs)}`, { signal: controller.signal })
       .then(async (response) => response.ok ? response.json() : null)
       .then((data) => {
-        if (!Array.isArray(data?.products)) return;
+        // A fallback snapshot can predate items already saved on this device.
+        if (data?.stale || !Array.isArray(data?.products)) return;
         const byId = new Map(data.products.map((product: CartItem) => [product.productId ?? (product as unknown as { id: string }).id, product]));
         const bySlug = new Map(data.products.map((product: CartItem) => [product.slug, product]));
         const reconciled = items.flatMap((item) => {

@@ -1,51 +1,19 @@
+import { getCatalog, filterProducts } from "@/lib/public-catalog";
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { productSchema, CATEGORY_VALUES } from "@/lib/validation";
+import { productSchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
-import { STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const category = params.get("category");
-
-  if (params.has("ids") || params.has("slugs")) {
-    const ids = (params.get("ids") ?? "").split(",").filter(Boolean).slice(0, 50);
-    const slugs = (params.get("slugs") ?? "").split(",").filter(Boolean).slice(0, 50);
-    const products = ids.length > 0 || slugs.length > 0
-      ? await prisma.product.findMany({ where: { OR: [{ id: { in: ids } }, { slug: { in: slugs } }] } })
-      : [];
-    return NextResponse.json({ products });
-  }
-
-  const where: Record<string, unknown> = { category: { in: STOREFRONT_CATEGORY_VALUES } };
-  if (category && CATEGORY_VALUES.includes(category as (typeof CATEGORY_VALUES)[number])) {
-    where.category = category;
-  }
-  if (params.get("inStock") === "true") {
-    where.inStock = true;
-  }
-  const minPrice = params.get("minPrice");
-  const maxPrice = params.get("maxPrice");
-  if (minPrice || maxPrice) {
-    where.price = {
-      ...(minPrice ? { gte: Number(minPrice) } : {}),
-      ...(maxPrice ? { lte: Number(maxPrice) } : {}),
-    };
-  }
-
-  const sort = params.get("sort");
-  const orderBy =
-    sort === "price_asc"
-      ? { price: "asc" as const }
-      : sort === "price_desc"
-        ? { price: "desc" as const }
-        : sort === "name_asc"
-          ? { name: "asc" as const }
-          : { createdAt: "desc" as const };
-
-  const products = await prisma.product.findMany({ where, orderBy });
-
-  return NextResponse.json({ products });
+  const { products: catalog, stale } = await getCatalog();
+  const ids = (params.get("ids") ?? "").split(",").filter(Boolean).slice(0, 50);
+  const slugs = (params.get("slugs") ?? "").split(",").filter(Boolean).slice(0, 50);
+  const products = params.has("ids") || params.has("slugs")
+    ? catalog.filter(p => ids.includes(p.id) || slugs.includes(p.slug))
+    : filterProducts(catalog, Object.fromEntries(params));
+  return NextResponse.json({ products, stale });
 }
 
 export async function POST(request: NextRequest) {
@@ -68,5 +36,6 @@ export async function POST(request: NextRequest) {
     data: { ...data, slug },
   });
 
+  revalidateTag("public-catalog", "max");
   return NextResponse.json({ product }, { status: 201 });
 }

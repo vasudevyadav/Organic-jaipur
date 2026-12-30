@@ -1,15 +1,15 @@
+import { getCatalog, filterProducts } from "@/lib/public-catalog";
+import CatalogNotice from "@/components/CatalogNotice";
 import { pageMetadata } from "@/lib/metadata";
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { Category, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import type { Category } from "@prisma/client";
 import ProductCard from "@/components/ProductCard";
 import AnimatedSection from "@/components/AnimatedSection";
 import ProductFilters from "@/components/ProductFilters";
 import {
   CATEGORIES,
-  STOREFRONT_CATEGORY_VALUES,
   FAQS_BY_CATEGORY,
   FAQS_PRODUCTS_ALL,
   SITE_URL,
@@ -78,30 +78,8 @@ export default async function ProductsPage({ searchParams }: Props) {
     ? (category as Category)
     : undefined;
 
-  const where: Prisma.ProductWhereInput = {
-    category: { in: STOREFRONT_CATEGORY_VALUES },
-  };
-  if (activeCategory) where.category = activeCategory;
-  if (inStock === "true") where.inStock = true;
-  if (minPrice || maxPrice) {
-    where.price = {
-      ...(minPrice ? { gte: Number(minPrice) } : {}),
-      ...(maxPrice ? { lte: Number(maxPrice) } : {}),
-    };
-  }
-
-  const orderBy:
-    | Prisma.ProductOrderByWithRelationInput
-    | Prisma.ProductOrderByWithRelationInput[] =
-    sort === "price_asc"
-      ? { price: "asc" }
-      : sort === "price_desc"
-        ? { price: "desc" }
-        : sort === "name_asc"
-          ? { name: "asc" }
-          : [{ featured: "desc" }, { createdAt: "desc" }];
-
-  const products = await prisma.product.findMany({ where, orderBy });
+  const { products: catalog, stale } = await getCatalog();
+  const products = filterProducts(catalog, { category: activeCategory, inStock, minPrice, maxPrice, sort }, true);
   if (!sort) {
     const mainProductOrder = [
       "A2 Gir Cow Ghee",
@@ -139,6 +117,7 @@ export default async function ProductsPage({ searchParams }: Props) {
 
   return (
     <main className="overflow-x-clip">
+      <CatalogNotice stale={stale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListJsonLd) }}

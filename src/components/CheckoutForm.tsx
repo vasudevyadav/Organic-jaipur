@@ -1,5 +1,6 @@
 "use client";
 
+import WhatsAppCart from "@/components/WhatsAppCart";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -53,6 +54,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<"RAZORPAY" | "COD">("RAZORPAY");
   const [submitting, setSubmitting] = useState(false);
+  const [checkFirst, setCheckFirst] = useState(false);
   const [orderCompleted, setOrderCompleted] = useState(false);
   const [error, setError] = useState("");
 
@@ -191,6 +193,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
     if (window.Razorpay) return Promise.resolve(true);
 
     return new Promise<boolean>((resolve) => {
+      setTimeout(() => resolve(false), 15000);
       const existing = document.querySelector<HTMLScriptElement>('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
       if (existing) {
         existing.addEventListener("load", () => resolve(true), { once: true });
@@ -209,6 +212,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting || checkFirst) return;
     if (!/^[6-9]\d{9}$/.test(form.customerPhone)) {
       setError("Enter a valid 10-digit mobile number.");
       return;
@@ -217,6 +221,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
     setError("");
 
     const res = await fetch("/api/orders", {
+      signal: AbortSignal.timeout(20000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -225,12 +230,18 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
         couponCode: couponCode || undefined,
         paymentMethod: effectivePaymentMethod,
       }),
-    });
+    }).catch(() => null);
 
-    const data = await res.json().catch(() => null);
-    if (!res.ok) {
+    const data = await res?.json().catch(() => null);
+    if (res && res.status >= 400 && res.status < 500) {
       setSubmitting(false);
-      setError(typeof data?.error === "string" ? data.error : "Could not place your order. Please try again.");
+      setError(typeof data?.error === "string" ? data.error : "Please check your order details.");
+      return;
+    }
+    if (!res?.ok || !data?.order?.orderNumber) {
+      setSubmitting(false);
+      setCheckFirst(true);
+      setError("We couldn’t confirm your order. Your cart is saved. Check with us on WhatsApp before placing another order.");
       return;
     }
 
@@ -250,14 +261,15 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
       return;
     }
 
-    const checkoutLoaded = await loadRazorpayCheckout();
+    const checkoutLoaded = await loadRazorpayCheckout().catch(() => false);
     if (!checkoutLoaded || !window.Razorpay || !data.payment) {
       setSubmitting(false);
-      setError("Secure payment window could not load. Please check your connection and try again.");
+      setCheckFirst(true);
+      setError("Secure payment window could not load. Please contact us before paying.");
       return;
     }
 
-    const razorpay = new window.Razorpay({
+    const options: RazorpayOptions = {
       key: data.payment.keyId,
       amount: data.payment.amount,
       currency: data.payment.currency,
@@ -273,6 +285,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
       handler: async (response) => {
         try {
           const verifyResponse = await fetch("/api/orders/verify-payment", {
+            signal: AbortSignal.timeout(20000),
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -283,7 +296,8 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
             }),
           });
           const verification = await verifyResponse.json().catch(() => null);
-          if (!verifyResponse.ok) {
+          if (!verifyResponse.ok || verification?.success !== true || verification.orderNumber !== data.order.orderNumber) {
+            setCheckFirst(true);
             setSubmitting(false);
             setError(typeof verification?.error === "string" ? verification.error : "Payment could not be verified. Please contact support.");
             return;
@@ -295,6 +309,7 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
           router.push(`/order-confirmation/${data.order.orderNumber}`);
         } catch {
           setSubmitting(false);
+          setCheckFirst(true);
           setError("Payment verification was interrupted. Please contact support before trying again.");
         }
       },
@@ -304,8 +319,14 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
           setError("Payment was cancelled. Your cart is still saved and you can try again.");
         },
       },
-    });
-    razorpay.open();
+    };
+    try {
+      new window.Razorpay(options).open();
+    } catch {
+      setSubmitting(false);
+      setCheckFirst(true);
+      setError("Payment could not open. Check your order with us before trying again.");
+    }
   }
 
   if (hydrated && itemCount === 0 && !orderCompleted) {
@@ -520,15 +541,16 @@ export default function CheckoutForm({ user, addresses }: CheckoutFormProps) {
             </div>
           </div>
 
-          {error && <p className="mt-4 text-sm text-terracotta-600">{error}</p>}
+          {error && <p role="alert" className="mt-4 text-sm text-terracotta-600">{error}</p>}
 
-          <button
+          {!checkFirst && <button
             type="submit"
             disabled={submitting}
             className="mt-6 w-full rounded-full bg-honey-400 px-7 py-4 text-sm font-bold text-forest-900 shadow-[0_12px_30px_rgba(240,184,77,.3)] transition hover:-translate-y-0.5 hover:bg-honey-500 disabled:opacity-60"
           >
             {submitting ? (effectivePaymentMethod === "RAZORPAY" ? "Opening Secure Payment..." : "Placing Order...") : (effectivePaymentMethod === "RAZORPAY" ? `Pay ${formatPrice(total)} Securely` : "Place Order (Cash on Delivery)")}
-          </button>
+          </button>}
+          {!submitting && !orderCompleted && <WhatsAppCart items={items} checkFirst={checkFirst} />}
           <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[9px] font-bold uppercase tracking-wide text-forest-900/45"><span>Secure order</span><span>Pure products</span><span>Real support</span></div>
           </div>
         </aside>

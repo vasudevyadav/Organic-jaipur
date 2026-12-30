@@ -1,8 +1,9 @@
+import { getCatalog, searchCatalog } from "@/lib/public-catalog";
+import CatalogNotice from "@/components/CatalogNotice";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import ProductCard from "@/components/ProductCard";
 import AnimatedSection from "@/components/AnimatedSection";
-import { CATEGORIES, STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
+import { CATEGORIES } from "@/lib/constants";
 
 export const metadata = {
   title: "Search",
@@ -16,18 +17,12 @@ export default async function SearchPage({ searchParams }: Props) {
   const { q = "" } = await searchParams;
   const query = q.trim();
 
-  const products = query
-    ? await prisma.product.findMany({
-        where: {
-          category: { in: STOREFRONT_CATEGORY_VALUES },
-          OR: [{ name: { contains: query } }, { description: { contains: query } }],
-        },
-        orderBy: { createdAt: "desc" },
-      })
-    : [];
+  const { products: catalog, stale } = query ? await getCatalog() : { products: [], stale: false };
+  const products = searchCatalog(catalog, query);
 
   return (
     <main className="overflow-hidden">
+      <CatalogNotice stale={stale} />
       <section className="hero-grain relative isolate min-h-[360px] overflow-hidden bg-[#0f281c] text-cream sm:min-h-[400px]">
         <img src="/images/generated/banner-shop-farm-v3.jpg" alt="Organic Jaipur products at a Rajasthan farm" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,29,20,.93)_0%,rgba(8,29,20,.72)_46%,rgba(8,29,20,.2)_82%)]" />

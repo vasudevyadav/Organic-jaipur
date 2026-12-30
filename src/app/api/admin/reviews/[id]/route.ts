@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -12,5 +13,6 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   }
 
   await prisma.review.delete({ where: { id } });
+  revalidateTag("public-reviews", { expire: 0 });
   return NextResponse.json({ success: true });
 }

@@ -1,3 +1,4 @@
+import { reportIssue } from "@/lib/report-issue";
 import { after, NextRequest, NextResponse } from "next/server";
 import type { Order, OrderItem } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -19,11 +20,12 @@ export async function POST(request: NextRequest) {
 
   const data = parsed.data;
 
-  const user = await getCurrentUser();
-  const customerId = user?.id ?? data.customerEmail?.trim().toLowerCase() ?? data.customerPhone.replace(/\D/g, "");
+  let writeStarted = false;
   let order: Order & { items: OrderItem[] };
 
   try {
+    const user = await getCurrentUser();
+    const customerId = user?.id ?? data.customerEmail?.trim().toLowerCase() ?? data.customerPhone.replace(/\D/g, "");
     order = await prisma.$transaction(async (tx) => {
       const productIds = [...new Set(data.items.map((item) => item.productId))];
       const products = await tx.product.findMany({ where: { id: { in: productIds } } });
@@ -69,6 +71,7 @@ export async function POST(request: NextRequest) {
       const approvalReason = pricing.requiresManualApproval
         ? `Calculated discount ₹${pricing.finalDiscount.toFixed(2)} exceeds the maximum allowed discount of ₹${MAX_ORDER_DISCOUNT.toFixed(2)}.` : null;
 
+      writeStarted = true;
       const created = await tx.order.create({
         data: {
           orderNumber: generateOrderNumber(), userId: user?.id ?? null,
@@ -87,6 +90,9 @@ export async function POST(request: NextRequest) {
     }, { isolationLevel: "Serializable" });
   } catch (error) {
     if (error instanceof CheckoutError) return NextResponse.json({ error: error.message }, { status: 400 });
+    reportIssue("checkout");
+    // Never offer a second submission if a write might have committed.
+    if (!writeStarted) return NextResponse.json({ codOnly: true }, { status: 503 });
     console.error("Order creation failed", error);
     return NextResponse.json({ error: "Could not create order. Please try again." }, { status: 500 });
   }
@@ -104,7 +110,10 @@ export async function POST(request: NextRequest) {
   if (data.paymentMethod === "RAZORPAY") {
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keyId || !keySecret) return NextResponse.json({ order, error: "Online payments are temporarily unavailable." }, { status: 503 });
+    if (!keyId || !keySecret) {
+      reportIssue("payment");
+      return NextResponse.json({ order, error: "Online payments are temporarily unavailable." }, { status: 503 });
+    }
     try {
       const expectedAmount = Math.round(order.total * 100);
       const response = await fetch("https://api.razorpay.com/v1/orders", {
@@ -124,6 +133,7 @@ export async function POST(request: NextRequest) {
       order = await prisma.order.update({ where: { id: order.id }, data: { razorpayOrderId: paymentOrder.id }, include: { items: true } });
       return NextResponse.json({ order, payment: { keyId, razorpayOrderId: paymentOrder.id, amount: paymentOrder.amount, currency: "INR" } }, { status: 201 });
     } catch (error) {
+      reportIssue("payment");
       console.error("Payment initialization failed", error);
       await prisma.order.delete({ where: { id: order.id } }).catch((cleanupError) => {
         console.error("Failed to clean up uninitialized payment order", cleanupError);

@@ -1,3 +1,4 @@
+import { reportIssue } from "@/lib/report-issue";
 import DeleteOrderButton from "@/components/admin/DeleteOrderButton";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -72,6 +73,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
       },
     });
   } catch (error) {
+    reportIssue("database");
     console.error("Failed to load /admin/orders", error);
     return (
       <div>

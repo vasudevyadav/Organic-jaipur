@@ -141,3 +141,15 @@ export async function notifyAdminOfContact(submission: ContactSubmission) {
   const whatsapp = [`📩 New Organic Jaipur contact enquiry`, `Name: ${submission.name}`, `Email: ${submission.email}`, `Phone: ${submission.phone || "Not provided"}`, `Message: ${submission.message}`].join("\n");
   await Promise.allSettled([sendEmail(subject, html), sendWhatsApp(whatsapp)]);
 }
+
+export async function sendEmergencyCod(reference: string, details: string) {
+  return sendEmail(
+    `[Database offline] COD request ${reference} · Manual confirmation needed`,
+    emailShell({
+      eyebrow: "Emergency checkout",
+      title: "Cash on delivery request",
+      intro: "No payment taken. This request is stored only in email. Check for duplicates, confirm stock and final price with the customer, then record it manually.",
+      content: `<pre style="white-space:pre-wrap;font:14px/1.6 Arial,sans-serif">${escapeHtml(details)}</pre>`,
+    }),
+  );
+}

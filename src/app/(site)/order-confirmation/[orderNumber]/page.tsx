@@ -1,3 +1,4 @@
+import { reportIssue } from "@/lib/report-issue";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -10,14 +11,28 @@ type Props = { params: Promise<{ orderNumber: string }> };
 export async function generateMetadata({ params }: Props) {
   const { orderNumber } = await params;
   return {
-    title: `Order ${orderNumber} Confirmed`,
+    title: `Order ${orderNumber}`,
     robots: { index: false, follow: false },
   };
 }
 
 export default async function OrderConfirmationPage({ params }: Props) {
   const { orderNumber } = await params;
-  const order = await prisma.order.findUnique({ where: { orderNumber }, include: { items: true } });
+  const order = await prisma.order.findUnique({ where: { orderNumber }, include: { items: true } })
+    .catch(() => {
+      reportIssue("database");
+      return undefined;
+    });
+
+  if (order === undefined) {
+    return (
+      <main className="mx-auto max-w-xl px-5 py-16">
+        <h1 className="font-display text-3xl">We can’t check your order right now</h1>
+        <p className="my-4">Keep your reference {orderNumber}. Please check with us before ordering or paying again.</p>
+        <a className="underline" href={`tel:+${BUSINESS.whatsappNumber}`}>Call {BUSINESS.phoneDisplay}</a>
+      </main>
+    );
+  }
 
   if (!order) notFound();
 

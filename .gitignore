@@ -50,3 +50,8 @@ next-env.d.ts
 
 # Private local data exports
 /.local-recovery-*/
+
+# Private backup files
+*.ojbackup
+*.ojbackup.json
+/private-backups/

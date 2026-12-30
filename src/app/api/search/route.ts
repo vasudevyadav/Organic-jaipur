@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
+import { getCatalog, searchCatalog } from "@/lib/public-catalog";
 
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
@@ -9,17 +8,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ products: [] });
   }
 
-  const products = await prisma.product.findMany({
-    where: {
-      category: { in: STOREFRONT_CATEGORY_VALUES },
-      OR: [
-        { name: { contains: q } },
-        { description: { contains: q } },
-      ],
-    },
-    orderBy: { createdAt: "desc" },
-    take: 6,
-  });
-
-  return NextResponse.json({ products });
+  const { products, stale } = await getCatalog();
+  return NextResponse.json({ products: searchCatalog(products, q).slice(0, 6), stale });
 }
