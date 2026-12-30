@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, STOREFRONT_CATEGORY_VALUES } from "@/lib/constants";
@@ -6,9 +8,6 @@ import { BLOG_POSTS } from "@/lib/blog-posts";
 import { JAIPUR_LOCALITIES } from "@/lib/jaipur-localities";
 import { RAJASTHAN_CITIES } from "@/lib/rajasthan-cities";
 import { SEASONAL_OFFER_END, SEASONAL_OFFER_PATH } from "@/lib/seasonal-offer";
-
-// Refresh database-backed product URLs without requiring a deployment.
-export const revalidate = 3600;
 
 const CONTENT_LAST_MODIFIED = new Date("2026-10-07T00:00:00+05:30");
 
@@ -35,15 +34,22 @@ const STATIC_ROUTES: Array<{
   { path: "/return-refund-policy", priority: 0.3, changeFrequency: "yearly" },
 ];
 
+const getSitemapProducts = unstable_cache(
+  async () => prisma.product.findMany({
+    // Temporarily unavailable products still have useful, indexable pages.
+    where: { category: { in: STOREFRONT_CATEGORY_VALUES } },
+    select: { slug: true, updatedAt: true, imageUrl: true },
+  }),
+  ["sitemap-products"],
+  { revalidate: 3600 },
+);
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   let products: Array<{ slug: string; updatedAt: Date; imageUrl: string }> = [];
 
   try {
-    products = await prisma.product.findMany({
-      // Temporarily unavailable products still have useful, indexable pages.
-      where: { category: { in: STOREFRONT_CATEGORY_VALUES } },
-      select: { slug: true, updatedAt: true, imageUrl: true },
-    });
+    products = await getSitemapProducts();
   } catch (error) {
     // Keep all static, Jaipur and Rajasthan URLs discoverable even during a
     // temporary database outage. Product URLs return on the next regeneration.

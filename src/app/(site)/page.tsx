@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import { pageMetadata } from "@/lib/metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -54,8 +56,6 @@ export const metadata: Metadata = pageMetadata({
     "Organic Jaipur 5% New Year offer",
   ],
 });
-
-export const revalidate = 300;
 
 const SHOP_CATEGORIES: CategoryType[] = [
   "GHEE",
@@ -266,10 +266,20 @@ function pickDiverseByCategory<T extends { category: string }>(
   return [...picked, ...leftovers].slice(0, take);
 }
 
-export default async function HomePage() {
-  const allProducts = await prisma.product.findMany({
+const getHomeProducts = unstable_cache(
+  async () => prisma.product.findMany({
     where: { category: { in: SHOP_CATEGORIES } },
     orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
+  }),
+  ["home-products"],
+  { revalidate: 300 },
+);
+
+export default async function HomePage() {
+  await connection();
+  const allProducts = await getHomeProducts().catch((error) => {
+    console.error("Could not load home products", error);
+    return [];
   });
   const bestSellerCandidates = allProducts;
   const bestSellers = pickDiverseByCategory(bestSellerCandidates, 5);
@@ -317,6 +327,11 @@ export default async function HomePage() {
 
   return (
     <main className="overflow-hidden">
+      {!allProducts.length && (
+        <p role="status" className="bg-cream p-4 text-center">
+          Products are temporarily unavailable. Please check back shortly.
+        </p>
+      )}
       <HeroCarousel
         slides={[
           {

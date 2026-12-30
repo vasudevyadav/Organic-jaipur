@@ -1,8 +1,19 @@
+import { connection } from "next/server";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import type { CategoryValue } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { whatsappOrderLink } from "@/lib/utils";
+
+const getGuideProducts = unstable_cache(
+  async (category: CategoryValue) => prisma.product.findMany({
+    where: { category },
+    orderBy: [{ inStock: "desc" }, { featured: "desc" }, { slug: "asc" }],
+  }),
+  ["guide-products"],
+  { revalidate: 300 },
+);
 
 export default async function JaipurProductGuide({
   title, description, category, processHref,
@@ -12,9 +23,10 @@ export default async function JaipurProductGuide({
   category: CategoryValue;
   processHref: string;
 }) {
-  const products = await prisma.product.findMany({
-    where: { category },
-    orderBy: [{ inStock: "desc" }, { featured: "desc" }, { slug: "asc" }],
+  await connection();
+  const products = await getGuideProducts(category).catch((error) => {
+    console.error("Could not load guide products", error);
+    return [];
   });
 
   return (
